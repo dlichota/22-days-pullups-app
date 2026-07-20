@@ -1,0 +1,238 @@
+const ACCESSORIES = [
+  "Chinups",
+  "Commando Pullups",
+  "Scap Pull Hangs",
+  "Mixed Grip Pullups",
+  "Negative Pullups",
+  "Dead Hangs"
+];
+
+const PERCENT_ROTATION = [0.4, 0.5, 0.6];
+
+const state = {
+  baselineMax: null,
+  completedDays: {}
+};
+
+function loadState() {
+  const saved = localStorage.getItem("pullups22State");
+  if (!saved) return;
+  const parsed = JSON.parse(saved);
+  state.baselineMax = parsed.baselineMax ?? null;
+  state.completedDays = parsed.completedDays ?? {};
+}
+
+function saveState() {
+  localStorage.setItem("pullups22State", JSON.stringify(state));
+}
+
+function roundReps(value) {
+  return Math.round(value);
+}
+
+function getDayPlan(day, max) {
+  if (day === 1) {
+    return {
+      title: "Testing Day",
+      lines: [
+        `Max pullups to failure`,
+        `Rest 2 minutes`,
+        `5-minute pullup AMRAP`,
+        `Record your Day 1 total for Day 21`
+      ]
+    };
+  }
+
+  if (day === 2) {
+    return {
+      title: "Non-testing Day",
+      lines: [
+        `Chinups: ${2 * max} total reps, rest/pause, do not fail`,
+        `Rest 2 minutes`,
+        `Pullups: ${roundReps(max * 1.4)} total reps, rest/pause, do not fail`
+      ]
+    };
+  }
+
+  if (day === 3) {
+    return {
+      title: "Non-testing Day",
+      lines: [
+        `Commando pullups: ${2 * max} total reps, rest/pause, do not fail`,
+        `Rest 2 minutes`,
+        `Pullups: ${roundReps(max * 1.5)} total reps, rest/pause, do not fail`
+      ]
+    };
+  }
+
+  if (day === 4) {
+    return {
+      title: "Non-testing Day",
+      lines: [
+        `Scap pull hangs: hang for max time and note it`,
+        `Rest 2 minutes`,
+        `Pullups: ${roundReps(max * 1.6)} total reps, rest/pause, do not fail`
+      ]
+    };
+  }
+
+  if (day >= 5 && day <= 20) {
+    const accessory = ACCESSORIES[(day - 5) % ACCESSORIES.length];
+    const pct = PERCENT_ROTATION[(day - 5) % PERCENT_ROTATION.length];
+    return {
+      title: "Non-testing Day",
+      lines: [
+        `${accessory}: ${2 * max} total reps, rest/pause, do not fail`,
+        `Rest 2 minutes`,
+        `Pullups: ${roundReps(max * (1 + pct))} total reps, rest/pause, do not fail`
+      ]
+    };
+  }
+
+  if (day === 21) {
+    return {
+      title: "Final Test 1",
+      lines: [
+        `5-minute pullup AMRAP`,
+        `Goal: beat your Day 1 test-day total inside 5 minutes`
+      ]
+    };
+  }
+
+  if (day === 22) {
+    return {
+      title: "Final Test 2",
+      lines: [
+        `New max pullups in 1 set`,
+        `Goal: reach at least 1.5x your Day 1 max`
+      ]
+    };
+  }
+
+  return { title: "Unknown Day", lines: [] };
+}
+
+function renderSummary() {
+  const summary = document.getElementById("baselineSummary");
+  const completedCount = Object.values(state.completedDays).filter(Boolean).length;
+  document.getElementById("completedCount").textContent = `${completedCount} / 22`;
+
+  let currentDay = 1;
+  for (let i = 1; i <= 22; i++) {
+    if (!state.completedDays[i]) {
+      currentDay = i;
+      break;
+    }
+    if (i === 22) currentDay = 22;
+  }
+  document.getElementById("currentDay").textContent = currentDay;
+
+  if (!state.baselineMax) {
+    summary.innerHTML = `<p>No baseline saved yet.</p>`;
+    document.getElementById("todayWorkout").innerHTML = `<p>Save your baseline to generate today's workout.</p>`;
+    return;
+  }
+
+  summary.innerHTML = `<p>Baseline max saved: <strong>${state.baselineMax}</strong> pullups.</p>`;
+  const today = getDayPlan(currentDay, state.baselineMax);
+  document.getElementById("todayWorkout").innerHTML = `
+    <h3>Day ${currentDay}: ${today.title}</h3>
+    <ul>
+      ${today.lines.map(line => `<li>${line}</li>`).join("")}
+    </ul>
+  `;
+}
+
+function renderPlan() {
+  const list = document.getElementById("planList");
+  if (!state.baselineMax) {
+    list.innerHTML = `<p>Enter your Day 1 max to generate the full plan.</p>`;
+    return;
+  }
+
+  list.innerHTML = "";
+
+  for (let day = 1; day <= 22; day++) {
+    const workout = getDayPlan(day, state.baselineMax);
+    const card = document.createElement("article");
+    card.className = `day-card ${state.completedDays[day] ? "completed" : ""}`;
+    card.innerHTML = `
+      <h3>Day ${day}: ${workout.title}</h3>
+      ${workout.lines.map(line => `<p>${line}</p>`).join("")}
+      <div class="day-actions">
+        <button data-day="${day}">
+          ${state.completedDays[day] ? "Completed" : "Mark complete"}
+        </button>
+      </div>
+    `;
+    list.appendChild(card);
+  }
+
+  document.querySelectorAll("[data-day]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const day = Number(btn.dataset.day);
+      state.completedDays[day] = !state.completedDays[day];
+      saveState();
+      renderSummary();
+      renderPlan();
+    });
+  });
+}
+
+document.getElementById("saveMaxBtn").addEventListener("click", () => {
+  const value = Number(document.getElementById("maxPullups").value);
+  if (!value || value < 1) {
+    alert("Enter a valid Day 1 max.");
+    return;
+  }
+  state.baselineMax = value;
+  saveState();
+  renderSummary();
+  renderPlan();
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  if (!confirm("Reset all saved progress?")) return;
+  state.baselineMax = null;
+  state.completedDays = {};
+  saveState();
+  document.getElementById("maxPullups").value = "";
+  renderSummary();
+  renderPlan();
+});
+
+loadState();
+renderSummary();
+renderPlan();
+
+// ---- PWA: service worker registration ----
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(err => {
+      console.error("Service worker registration failed:", err);
+    });
+  });
+}
+
+// ---- PWA: install prompt ----
+let deferredInstallPrompt = null;
+const installBtn = document.getElementById("installBtn");
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  installBtn.hidden = false;
+});
+
+installBtn.addEventListener("click", async () => {
+  if (!deferredInstallPrompt) return;
+  installBtn.hidden = true;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+});
+
+window.addEventListener("appinstalled", () => {
+  installBtn.hidden = true;
+  deferredInstallPrompt = null;
+});

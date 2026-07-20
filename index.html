@@ -1,610 +1,83 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>22-Day Pull-Up Protocol</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --bg: #17160F;
-    --bg-panel: #201E17;
-    --bg-panel2: #26241C;
-    --rust: #C1440E;
-    --rust-dim: #7A2C09;
-    --chalk: #F2EEE3;
-    --chalk-dim: #9C9585;
-    --chalk-faint: #5C574C;
-    --steel: #5C8A9B;
-    --olive: #7C8A54;
-    --line: #37342A;
-    --font-display: 'Bebas Neue', sans-serif;
-    --font-mono: 'JetBrains Mono', monospace;
-    --font-body: 'Inter', sans-serif;
-  }
-  *{box-sizing:border-box;}
-  body{
-    margin:0;
-    background:
-      repeating-linear-gradient(180deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 3px),
-      var(--bg);
-    color:var(--chalk);
-    font-family:var(--font-body);
-    padding:0 0 60px 0;
-    min-height:100vh;
-  }
-  .wrap{max-width:760px;margin:0 auto;padding:28px 20px 0;}
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+        <title>22 Days Pullups App</title>
+        <meta name="description" content="Track your 22-day pull-up progression program with daily workouts calculated from your Day 1 max." />
 
-  /* ---------- Header ---------- */
-  .eyebrow{
-    font-family:var(--font-mono);
-    font-size:11px;
-    letter-spacing:0.24em;
-    color:var(--rust);
-    text-transform:uppercase;
-    margin:0 0 6px;
-    display:flex;
-    align-items:center;
-    gap:10px;
-  }
-  .eyebrow::before{content:"";width:18px;height:2px;background:var(--rust);display:inline-block;}
-  h1{
-    font-family:var(--font-display);
-    font-size:52px;
-    line-height:0.9;
-    letter-spacing:0.01em;
-    margin:0 0 4px;
-    color:var(--chalk);
-  }
-  .subhead{color:var(--chalk-dim);font-size:14px;margin:0 0 26px;}
+        <!-- PWA: installability -->
+        <link rel="manifest" href="manifest.json" />
+        <meta name="theme-color" content="#0f172a" />
 
-  /* ---------- Dashboard card ---------- */
-  .dash{
-    background:var(--bg-panel);
-    border:1px solid var(--line);
-    border-radius:2px;
-    padding:24px;
-    margin-bottom:22px;
-    position:relative;
-    overflow:hidden;
-  }
-  .dash::before{
-    content:"";position:absolute;top:0;left:0;right:0;height:3px;
-    background:linear-gradient(90deg,var(--rust),var(--rust-dim));
-  }
-  .dash-top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;}
-  .day-count{font-family:var(--font-display);font-size:88px;line-height:0.75;color:var(--chalk);}
-  .day-count span{color:var(--chalk-faint);font-size:36px;}
-  .dash-meta{text-align:right;}
-  .dash-meta .pct{font-family:var(--font-mono);font-size:26px;color:var(--rust);font-weight:700;}
-  .dash-meta .rem{font-family:var(--font-mono);font-size:12px;color:var(--chalk-dim);margin-top:2px;}
+        <!-- PWA: iOS/Safari support (no native manifest support there) -->
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-title" content="22-Day Pullups" />
+        <link rel="apple-touch-icon" href="icon-192.png" />
 
-  /* pull-up bar progress rail */
-  .bar-rail{
-    margin:22px 0 6px;
-    position:relative;
-    height:56px;
-  }
-  .bar-line{
-    position:absolute;top:16px;left:0;right:0;height:4px;
-    background:linear-gradient(180deg,#6b665a,#3a3730);
-    border-radius:2px;
-    box-shadow:0 2px 0 rgba(0,0,0,0.4);
-  }
-  .bar-posts{position:absolute;top:0;left:6px;right:6px;height:20px;display:flex;justify-content:space-between;}
-  .bar-posts::before,.bar-posts::after{content:"";width:6px;height:20px;background:#3a3730;border-radius:1px;}
-  .rungs{
-    position:absolute;top:6px;left:0;right:0;
-    display:flex;justify-content:space-between;
-    padding:0 2px;
-  }
-  .rung{
-    width:24px;height:24px;border-radius:50%;
-    background:var(--bg-panel2);
-    border:2px solid var(--chalk-faint);
-    cursor:pointer;
-    display:flex;align-items:center;justify-content:center;
-    font-family:var(--font-mono);font-size:9px;color:var(--chalk-dim);
-    transition:transform .12s ease, border-color .12s ease, background .12s ease;
-    position:relative;
-    flex-shrink:0;
-  }
-  .rung:hover{transform:translateY(-2px);}
-  .rung.done{background:var(--olive);border-color:var(--olive);color:var(--bg);}
-  .rung.test{border-color:var(--steel);}
-  .rung.test.done{background:var(--steel);border-color:var(--steel);}
-  .rung.current{border-color:var(--rust);background:var(--rust);color:var(--chalk);transform:scale(1.15);box-shadow:0 0 0 4px rgba(193,68,14,0.22);}
-  .rung.final{border-color:var(--rust-dim);}
-  .legend{display:flex;gap:16px;flex-wrap:wrap;font-family:var(--font-mono);font-size:10px;color:var(--chalk-dim);margin-top:10px;}
-  .legend span{display:inline-flex;align-items:center;gap:5px;}
-  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;}
+        <!-- Icons -->
+        <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+        <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
 
-  .next-test{
-    margin-top:18px;padding:12px 14px;background:var(--bg-panel2);border-left:3px solid var(--steel);
-    font-family:var(--font-mono);font-size:12.5px;color:var(--chalk);border-radius:0 2px 2px 0;
-  }
-  .next-test b{color:var(--steel);}
+        <link rel="stylesheet" href="style.css" />
+    </head>
+    <body>
+        <header class="app-header">
+            <div>
+                <p class="eyebrow">Training tracker</p>
+                <h1>22 Days to Double Your Pullups</h1>
+            </div>
+            <div class="header-actions">
+                <button id="installBtn" class="ghost-btn" hidden>Install app</button>
+                <button id="resetBtn" class="ghost-btn">Reset</button>
+            </div>
+        </header>
 
-  /* stats grid */
-  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:1px;background:var(--line);margin-top:18px;border:1px solid var(--line);}
-  .stat{background:var(--bg-panel);padding:14px 12px;}
-  .stat .label{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.06em;color:var(--chalk-dim);text-transform:uppercase;margin-bottom:6px;}
-  .stat .value{font-family:var(--font-display);font-size:28px;color:var(--chalk);line-height:1;}
-  .stat .value.accent{color:var(--rust);}
-  .stat .value.small{font-family:var(--font-mono);font-size:13px;font-weight:600;color:var(--olive);}
+        <main class="app-shell">
+            <section class="card intro-card">
+                <h2>Day 1 Setup</h2>
+                <p>
+                    Enter your Day 1 test results. The app will calculate each workout from your max and use your Day 1
+                    total again for Day 21.
+                </p>
 
-  /* ---------- Day panel ---------- */
-  .panel-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
-  .panel-head h2{font-family:var(--font-display);font-size:30px;margin:0;letter-spacing:.01em;}
-  .panel-head .block-tag{font-family:var(--font-mono);font-size:11px;color:var(--chalk-dim);letter-spacing:.05em;text-transform:uppercase;}
-  .badge{font-family:var(--font-mono);font-size:10.5px;padding:3px 8px;border-radius:2px;letter-spacing:.05em;text-transform:uppercase;}
-  .badge.test{background:rgba(92,138,155,0.18);color:var(--steel);border:1px solid rgba(92,138,155,0.4);}
-  .badge.final{background:rgba(193,68,14,0.16);color:var(--rust);border:1px solid rgba(193,68,14,0.4);}
+                <div class="setup-row">
+                    <label for="maxPullups">Day 1 max pullups</label>
+                    <input id="maxPullups" type="number" min="1" max="100" placeholder="e.g. 8" />
+                </div>
 
-  .exercise{
-    background:var(--bg-panel);
-    border:1px solid var(--line);
-    border-left:3px solid var(--chalk-faint);
-    border-radius:0 2px 2px 0;
-    padding:16px 18px;
-    margin-bottom:10px;
-  }
-  .exercise.done{border-left-color:var(--olive);}
-  .exercise.test-ex{border-left-color:var(--steel);}
-  .ex-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
-  .ex-name{font-weight:600;font-size:15px;color:var(--chalk);}
-  .ex-notes{font-size:12px;color:var(--chalk-dim);margin-top:3px;line-height:1.4;}
-  .ex-target{
-    font-family:var(--font-mono);font-size:12px;color:var(--chalk-dim);
-    white-space:nowrap;text-align:right;flex-shrink:0;
-  }
-  .ex-target b{color:var(--rust);font-size:15px;display:block;font-weight:700;}
-  .ex-row{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap;}
-  .ex-input{
-    background:var(--bg-panel2);border:1px solid var(--line);color:var(--chalk);
-    font-family:var(--font-mono);font-size:14px;padding:8px 10px;border-radius:2px;
-    width:130px;
-  }
-  .ex-input:focus{outline:none;border-color:var(--rust);}
-  .ex-input::placeholder{color:var(--chalk-faint);}
-  .chk-label{display:flex;align-items:center;gap:7px;font-family:var(--font-mono);font-size:11.5px;color:var(--chalk-dim);cursor:pointer;user-select:none;margin-left:auto;}
-  .chk-label input{width:16px;height:16px;accent-color:var(--olive);cursor:pointer;}
+                <div class="setup-row">
+                    <label for="day1Amrap">Day 1 five-minute AMRAP reps</label>
+                    <input id="day1Amrap" type="number" min="0" max="300" placeholder="e.g. 12" />
+                </div>
 
-  /* nav buttons */
-  .day-nav-btns{display:flex;justify-content:space-between;margin-top:18px;gap:10px;}
-  .navbtn{
-    flex:1;background:var(--bg-panel2);border:1px solid var(--line);color:var(--chalk);
-    font-family:var(--font-mono);font-size:12px;padding:11px;border-radius:2px;cursor:pointer;letter-spacing:.04em;
-    text-transform:uppercase;transition:border-color .12s ease, color .12s ease;
-  }
-  .navbtn:hover{border-color:var(--rust);color:var(--rust);}
-  .navbtn:disabled{opacity:.35;cursor:not-allowed;}
+                <button id="saveMaxBtn">Save Day 1 results</button>
 
-  .save-note{font-family:var(--font-mono);font-size:10.5px;color:var(--chalk-faint);text-align:center;margin-top:26px;}
-  .save-note.show{color:var(--olive);}
+                <div id="baselineSummary" class="baseline-summary"></div>
+            </section>
 
-  @media(max-width:480px){
-    h1{font-size:40px;}
-    .day-count{font-size:64px;}
-    .rung{width:18px;height:18px;font-size:8px;}
-    .bar-rail{height:44px;}
-    .rungs{top:4px;}
-  }
-</style>
-</head>
-<body>
-<div class="wrap">
-  <p class="eyebrow">Block Periodization Training Log</p>
-  <h1>22-DAY PULL-UP<br>PROTOCOL</h1>
-  <p class="subhead">Test → adapt → repeat. Every target below recalculates from your last test max.</p>
+            <section class="card today-card">
+                <h2>Today</h2>
+                <div id="todayWorkout">
+                    <p>Save your baseline to generate the plan.</p>
+                </div>
+            </section>
 
-  <div class="dash">
-    <div class="dash-top">
-      <div class="day-count" id="dayCount">02<span>/22</span></div>
-      <div class="dash-meta">
-        <div class="pct" id="pctVal">9%</div>
-        <div class="rem" id="remVal">20 days remaining</div>
-      </div>
-    </div>
+            <section class="card progress-card">
+                <h2>Progress</h2>
+                <div id="progressStats" class="progress-stats">
+                    <div><span>Completed</span><strong id="completedCount">0 / 22</strong></div>
+                    <div><span>Current day</span><strong id="currentDay">1</strong></div>
+                </div>
+            </section>
 
-    <div class="bar-rail">
-      <div class="bar-posts"></div>
-      <div class="bar-line"></div>
-      <div class="rungs" id="rungs"></div>
-    </div>
-    <div class="legend">
-      <span><i class="dot" style="background:var(--olive)"></i>completed</span>
-      <span><i class="dot" style="background:var(--steel)"></i>test day</span>
-      <span><i class="dot" style="background:var(--rust)"></i>today</span>
-      <span><i class="dot" style="background:var(--chalk-faint)"></i>upcoming</span>
-    </div>
+            <section class="card plan-card">
+                <h2>22-Day Plan</h2>
+                <div id="planList" class="plan-list"></div>
+            </section>
+        </main>
 
-    <div class="next-test" id="nextTest"></div>
-
-    <div class="stats" id="statsGrid"></div>
-  </div>
-
-  <div class="panel-head">
-    <div>
-      <h2 id="panelDayLabel">DAY 2</h2>
-      <div class="block-tag" id="panelBlockTag">Block 1 · Days 1&ndash;4</div>
-    </div>
-    <span class="badge" id="panelBadge" style="display:none;"></span>
-  </div>
-
-  <div id="exerciseList"></div>
-
-  <div class="day-nav-btns">
-    <button class="navbtn" id="prevBtn">&larr; Previous day</button>
-    <button class="navbtn" id="nextBtn">Next day &rarr;</button>
-  </div>
-
-  <p class="save-note" id="saveNote">changes save automatically</p>
-</div>
-
-<script>
-(function(){
-  const TESTKEYS = ['d1','d8','d12','d16','d20'];
-
-  // ---------- Program definition (mirrors workbook formulas exactly) ----------
-  function buildProgram(){
-    const days = [];
-    const mk = (day,label,block,badge,exs) => days.push({day,label,block,badge,exs});
-
-    mk(1,'Day 1','Block 1 · Days 1–4','test',[
-      {id:'d1-max',name:'Max Pull-ups to Failure',notes:'Actual reps feed the whole program below.',type:'max-test',key:'d1'},
-      {id:'d1-amrap',name:'5-Min AMRAP',notes:'Max reps completed in 5 minutes, any style.',type:'amrap-test',key:'d1'},
-      {id:'d1-total',name:'Day 1 TOTAL',notes:'Auto: Test Max + AMRAP',type:'day1-total'},
-    ]);
-    mk(2,'Day 2','Block 1 · Days 1–4',null,[
-      {id:'d2-chin',name:'Chinups (rest 2 min)',notes:'REST/PAUSE method · 2× current test max',type:'mult2',key:'d1'},
-      {id:'d2-pu40',name:'Pull-ups (+40%)',notes:'REST/PAUSE method',type:'pct',pct:1.4,key:'d1'},
-    ]);
-    mk(3,'Day 3','Block 1 · Days 1–4',null,[
-      {id:'d3-cmd',name:'Commandos (rest 2 min)',notes:'REST/PAUSE method · 2× current test max',type:'mult2',key:'d1'},
-      {id:'d3-pu50',name:'Pull-ups (+50%)',notes:'REST/PAUSE method',type:'pct',pct:1.5,key:'d1'},
-    ]);
-    mk(4,'Day 4','Block 1 · Days 1–4',null,[
-      {id:'d4-hang',name:'Scapular Hang',notes:'Record hang duration (secs)',type:'text-target'},
-      {id:'d4-pu60',name:'Pull-ups (+60%)',notes:'REST/PAUSE method',type:'pct',pct:1.6,key:'d1'},
-    ]);
-    mk(5,'Day 5','Blocks 2–5 · Days 5–20',null,[
-      {id:'d5-chin',name:'Chinups (rest 2 min)',notes:'REST/PAUSE — from Day 1 max',type:'mult2',key:'d1'},
-      {id:'d5-pu40',name:'Pull-ups (+40%)',notes:'REST/PAUSE',type:'pct',pct:1.4,key:'d1'},
-    ]);
-    mk(6,'Day 6','Blocks 2–5 · Days 5–20',null,[
-      {id:'d6-cmd',name:'Commando Pull-ups (rest 2 min)',notes:'REST/PAUSE',type:'mult2',key:'d1'},
-      {id:'d6-pu50',name:'Pull-ups (+50%)',notes:'REST/PAUSE',type:'pct',pct:1.5,key:'d1'},
-    ]);
-    mk(7,'Day 7','Blocks 2–5 · Days 5–20',null,[
-      {id:'d7-hang',name:'Scap Pull Hang',notes:'Record hang duration (secs)',type:'text-target'},
-      {id:'d7-pu60',name:'Pull-ups (+60%)',notes:'REST/PAUSE',type:'pct',pct:1.6,key:'d1'},
-    ]);
-    mk(8,'Day 8','Blocks 2–5 · Days 5–20','test',[
-      {id:'d8-max',name:'New Max (to failure)',notes:'Updates targets for Days 9–11',type:'max-test',key:'d8'},
-      {id:'d8-amrap',name:'New AMRAP (5-min)',notes:'Max reps in 5 minutes',type:'amrap-test',key:'d8'},
-    ]);
-    mk(9,'Day 9','Blocks 2–5 · Days 5–20',null,[
-      {id:'d9-chin',name:'Chinups (rest 2 min)',notes:'REST/PAUSE — from Day 8 max',type:'mult2',key:'d8'},
-      {id:'d9-pu40',name:'Pull-ups (+40%)',notes:'REST/PAUSE',type:'pct',pct:1.4,key:'d8'},
-    ]);
-    mk(10,'Day 10','Blocks 2–5 · Days 5–20',null,[
-      {id:'d10-cmd',name:'Commando Pull-ups (rest 2 min)',notes:'REST/PAUSE',type:'mult2',key:'d8'},
-      {id:'d10-pu50',name:'Pull-ups (+50%)',notes:'REST/PAUSE',type:'pct',pct:1.5,key:'d8'},
-    ]);
-    mk(11,'Day 11','Blocks 2–5 · Days 5–20',null,[
-      {id:'d11-hang',name:'Scap Pull Hang',notes:'Record hang duration (secs)',type:'text-target'},
-      {id:'d11-pu60',name:'Pull-ups (+60%)',notes:'REST/PAUSE',type:'pct',pct:1.6,key:'d8'},
-    ]);
-    mk(12,'Day 12','Blocks 2–5 · Days 5–20','test',[
-      {id:'d12-max',name:'New Max (to failure)',notes:'Updates targets for Days 13–15',type:'max-test',key:'d12'},
-      {id:'d12-amrap',name:'New AMRAP (5-min)',notes:'Max reps in 5 minutes',type:'amrap-test',key:'d12'},
-    ]);
-    mk(13,'Day 13','Blocks 2–5 · Days 5–20',null,[
-      {id:'d13-chin',name:'Chinups (rest 2 min)',notes:'REST/PAUSE — from Day 12 max',type:'mult2',key:'d12'},
-      {id:'d13-pu40',name:'Pull-ups (+40%)',notes:'REST/PAUSE',type:'pct',pct:1.4,key:'d12'},
-    ]);
-    mk(14,'Day 14','Blocks 2–5 · Days 5–20',null,[
-      {id:'d14-cmd',name:'Commando Pull-ups (rest 2 min)',notes:'REST/PAUSE',type:'mult2',key:'d12'},
-      {id:'d14-pu50',name:'Pull-ups (+50%)',notes:'REST/PAUSE',type:'pct',pct:1.5,key:'d12'},
-    ]);
-    mk(15,'Day 15','Blocks 2–5 · Days 5–20',null,[
-      {id:'d15-hang',name:'Scap Pull Hang',notes:'Record hang duration (secs)',type:'text-target'},
-      {id:'d15-pu60',name:'Pull-ups (+60%)',notes:'REST/PAUSE',type:'pct',pct:1.6,key:'d12'},
-    ]);
-    mk(16,'Day 16','Blocks 2–5 · Days 5–20','test',[
-      {id:'d16-max',name:'New Max (to failure)',notes:'Updates targets for Days 17–19',type:'max-test',key:'d16'},
-      {id:'d16-amrap',name:'New AMRAP (5-min)',notes:'Max reps in 5 minutes',type:'amrap-test',key:'d16'},
-    ]);
-    mk(17,'Day 17','Blocks 2–5 · Days 5–20',null,[
-      {id:'d17-chin',name:'Chinups (rest 2 min)',notes:'REST/PAUSE — from Day 16 max',type:'mult2',key:'d16'},
-      {id:'d17-pu40',name:'Pull-ups (+40%)',notes:'REST/PAUSE',type:'pct',pct:1.4,key:'d16'},
-    ]);
-    mk(18,'Day 18','Blocks 2–5 · Days 5–20',null,[
-      {id:'d18-cmd',name:'Commando Pull-ups (rest 2 min)',notes:'REST/PAUSE',type:'mult2',key:'d16'},
-      {id:'d18-pu50',name:'Pull-ups (+50%)',notes:'REST/PAUSE',type:'pct',pct:1.5,key:'d16'},
-    ]);
-    mk(19,'Day 19','Blocks 2–5 · Days 5–20',null,[
-      {id:'d19-hang',name:'Scap Pull Hang',notes:'Record hang duration (secs)',type:'text-target'},
-      {id:'d19-pu60',name:'Pull-ups (+60%)',notes:'REST/PAUSE',type:'pct',pct:1.6,key:'d16'},
-    ]);
-    mk(20,'Day 20','Blocks 2–5 · Days 5–20','test',[
-      {id:'d20-max',name:'Final Check — New Max',notes:'Go to failure',type:'max-test',key:'d20'},
-      {id:'d20-amrap',name:'Final Check — AMRAP',notes:'Max reps in 5 minutes',type:'amrap-test',key:'d20'},
-    ]);
-    mk(21,'Day 21','Final Tests · Days 21–22','final',[
-      {id:'d21-amrap',name:'5-Minute AMRAP Challenge',notes:'Beat your Day 1 Total',type:'final-amrap'},
-    ]);
-    mk(22,'Day 22','Final Tests · Days 21–22','final',[
-      {id:'d22-max',name:'Ultimate 1-Set Max Challenge',notes:'Target: 1.5×–2× your Day 1 max',type:'final-max'},
-    ]);
-    return days;
-  }
-  const PROGRAM = buildProgram();
-
-  // ---------- State ----------
-  const STORAGE_KEY = 'pullup-tracker-v1';
-  let state = null;
-
-  function defaultState(){
-    return {
-      today: 2,
-      testMax: {
-        d1:  {max:4, amrap:8},
-        d8:  {max:null, amrap:null},
-        d12: {max:null, amrap:null},
-        d16: {max:null, amrap:null},
-        d20: {max:null, amrap:null},
-      },
-      entries: {
-        'd1-max':   {actual:'4', done:true},
-        'd1-amrap': {actual:'8', done:true},
-        'd1-total': {actual:'12', done:true},
-        'd2-chin':  {actual:'2 mins', done:true},
-        'd2-pu40':  {actual:'2 mins', done:true},
-      }
-    };
-  }
-
-  async function loadState(){
-    try{
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if(raw) return JSON.parse(raw);
-    }catch(e){ /* no saved state yet, or storage unavailable */ }
-    return defaultState();
-  }
-
-  async function saveState(){
-    try{
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      const note = document.getElementById('saveNote');
-      note.textContent = 'saved ✓';
-      note.classList.add('show');
-      clearTimeout(saveState._t);
-      saveState._t = setTimeout(()=>{ note.textContent='changes save automatically'; note.classList.remove('show'); }, 1400);
-    }catch(e){
-      const note = document.getElementById('saveNote');
-      note.textContent = 'could not save — changes may be lost';
-    }
-  }
-
-  function getEntry(id){
-    if(!state.entries[id]) state.entries[id] = {actual:'', done:false};
-    return state.entries[id];
-  }
-
-  // ---------- Target computation (mirrors TestMax-driven formulas) ----------
-  function fmtTarget(ex){
-    const tm = state.testMax;
-    switch(ex.type){
-      case 'max-test': return 'Go to failure';
-      case 'amrap-test': return 'Max reps in 5 min';
-      case 'text-target': return 'Max time';
-      case 'day1-total': {
-        const m = tm.d1.max, a = tm.d1.amrap;
-        return (m!=null && a!=null) ? String(Number(m)+Number(a)) : '—';
-      }
-      case 'mult2': {
-        const v = tm[ex.key].max;
-        return v!=null ? String(Number(v)*2) : '—';
-      }
-      case 'pct': {
-        const v = tm[ex.key].max;
-        return v!=null ? String(Math.round(Number(v)*ex.pct)) : '—';
-      }
-      case 'final-amrap': {
-        const m = tm.d1.max, a = tm.d1.amrap;
-        return (m!=null && a!=null) ? String(Number(m)+Number(a)) : '—';
-      }
-      case 'final-max': {
-        const v = tm.d1.max;
-        return v!=null ? String(Math.round(Number(v)*1.75)) : '—';
-      }
-      default: return '—';
-    }
-  }
-
-  function currentTestMax(){
-    const d = state.today;
-    const tm = state.testMax;
-    if(d>=20 && tm.d20.max!=null) return tm.d20.max;
-    if(d>=16 && tm.d16.max!=null) return tm.d16.max;
-    if(d>=12 && tm.d12.max!=null) return tm.d12.max;
-    if(d>=8  && tm.d8.max!=null)  return tm.d8.max;
-    return tm.d1.max;
-  }
-
-  // ---------- Rendering ----------
-  function renderDash(){
-    const d = state.today;
-    document.getElementById('dayCount').innerHTML = String(d).padStart(2,'0') + '<span>/22</span>';
-    const pct = Math.round((d/22)*100);
-    document.getElementById('pctVal').textContent = pct + '%';
-    document.getElementById('remVal').textContent = (22-d) + ' days remaining';
-
-    // rungs
-    const rungsEl = document.getElementById('rungs');
-    rungsEl.innerHTML = '';
-    PROGRAM.forEach(p=>{
-      const btn = document.createElement('div');
-      let cls = 'rung';
-      if(p.badge==='test') cls += ' test';
-      if(p.badge==='final') cls += ' final';
-      const dayDone = p.exs.every(ex => getEntry(ex.id).done);
-      if(dayDone) cls += ' done';
-      if(p.day === state.today) cls += ' current';
-      btn.className = cls;
-      btn.textContent = p.day;
-      btn.title = p.label + (p.badge==='test'?' — test day':p.badge==='final'?' — final challenge':'');
-      btn.addEventListener('click', ()=>{ state.today = p.day; render(); saveState(); });
-      rungsEl.appendChild(btn);
-    });
-
-    // next test
-    let nextTestHtml;
-    if(d<8) nextTestHtml = `Next test: <b>Day 8</b> — in ${8-d} day${8-d===1?'':'s'}`;
-    else if(d<12) nextTestHtml = `Next test: <b>Day 12</b> — in ${12-d} day${12-d===1?'':'s'}`;
-    else if(d<16) nextTestHtml = `Next test: <b>Day 16</b> — in ${16-d} day${16-d===1?'':'s'}`;
-    else if(d<20) nextTestHtml = `Next test: <b>Day 20</b> — in ${20-d} day${20-d===1?'':'s'}`;
-    else nextTestHtml = `<b>All test days complete</b> — finish with the Day 21–22 challenges`;
-    document.getElementById('nextTest').innerHTML = nextTestHtml;
-
-    // stats
-    const tm = state.testMax;
-    const startMax = tm.d1.max, startAmrap = tm.d1.amrap;
-    const startTotal = (startMax!=null && startAmrap!=null) ? Number(startMax)+Number(startAmrap) : null;
-    const curMax = currentTestMax();
-    let improvement = 'No test yet';
-    let improvementClass = '';
-    if(curMax!=null && startMax!=null && curMax !== startMax){
-      const diff = Number(curMax)-Number(startMax);
-      improvement = (diff>0?'+':'') + diff + ' reps';
-      improvementClass = 'small';
-    }
-    const stats = [
-      {label:'Start Max', value: startMax ?? '—'},
-      {label:'Start AMRAP', value: startAmrap ?? '—'},
-      {label:'Start Total', value: startTotal ?? '—'},
-      {label:'Current Max', value: curMax ?? '—', accent:true},
-      {label:'Improvement', value: improvement, small:true},
-    ];
-    const grid = document.getElementById('statsGrid');
-    grid.innerHTML = '';
-    stats.forEach(s=>{
-      const cell = document.createElement('div');
-      cell.className='stat';
-      cell.innerHTML = `<div class="label">${s.label}</div><div class="value ${s.accent?'accent':''} ${s.small?'small':''}">${s.value}</div>`;
-      grid.appendChild(cell);
-    });
-  }
-
-  function renderPanel(){
-    const p = PROGRAM.find(x=>x.day===state.today);
-    document.getElementById('panelDayLabel').textContent = p.label.toUpperCase() + (p.badge==='test' ? ' — TEST' : p.badge==='final' ? ' — FINAL' : '');
-    document.getElementById('panelBlockTag').textContent = p.block;
-    const badge = document.getElementById('panelBadge');
-    if(p.badge==='test'){ badge.style.display='inline-block'; badge.className='badge test'; badge.textContent='Test Day'; }
-    else if(p.badge==='final'){ badge.style.display='inline-block'; badge.className='badge final'; badge.textContent='Final Challenge'; }
-    else { badge.style.display='none'; }
-
-    const list = document.getElementById('exerciseList');
-    list.innerHTML = '';
-    p.exs.forEach(ex=>{
-      const entry = getEntry(ex.id);
-      const target = fmtTarget(ex);
-      const card = document.createElement('div');
-      card.className = 'exercise' + (entry.done?' done':'') + (ex.type==='max-test'||ex.type==='amrap-test' ? ' test-ex':'');
-
-      const isNumericLog = (ex.type==='max-test' || ex.type==='amrap-test');
-      const placeholder = isNumericLog ? 'reps' : (ex.type==='text-target' ? 'e.g. 45 sec' : 'reps / notes');
-
-      card.innerHTML = `
-        <div class="ex-top">
-          <div>
-            <div class="ex-name">${ex.name}</div>
-            <div class="ex-notes">${ex.notes}</div>
-          </div>
-          <div class="ex-target">Target<b>${target}</b></div>
-        </div>
-        <div class="ex-row">
-          <input class="ex-input" type="text" placeholder="${placeholder}" value="${entry.actual ?? ''}" data-id="${ex.id}">
-          <label class="chk-label"><input type="checkbox" data-id="${ex.id}" ${entry.done?'checked':''}> Done</label>
-        </div>
-      `;
-      list.appendChild(card);
-    });
-
-    // wire inputs
-    list.querySelectorAll('input[type=text]').forEach(inp=>{
-      // Save on every keystroke (not just blur/change) so edits aren't lost if the
-      // page is backgrounded or reloaded before the field ever loses focus.
-      inp.addEventListener('input', (e)=>{
-        const id = e.target.dataset.id;
-        getEntry(id).actual = e.target.value;
-        saveState();
-      });
-      inp.addEventListener('change', (e)=>{
-        const id = e.target.dataset.id;
-        const ex = p.exs.find(x=>x.id===id);
-        const entry = getEntry(id);
-        entry.actual = e.target.value;
-        // feed test-day values into testMax
-        if(ex.type==='max-test'){
-          const n = parseFloat(e.target.value);
-          state.testMax[ex.key].max = isNaN(n) ? null : n;
-        }
-        if(ex.type==='amrap-test'){
-          const n = parseFloat(e.target.value);
-          state.testMax[ex.key].amrap = isNaN(n) ? null : n;
-        }
-        render();
-        saveState();
-      });
-    });
-    list.querySelectorAll('input[type=checkbox]').forEach(chk=>{
-      chk.addEventListener('change', (e)=>{
-        const id = e.target.dataset.id;
-        getEntry(id).done = e.target.checked;
-        render();
-        saveState();
-      });
-    });
-
-    document.getElementById('prevBtn').disabled = state.today<=1;
-    document.getElementById('nextBtn').disabled = state.today>=22;
-  }
-
-  function render(){
-    renderDash();
-    renderPanel();
-  }
-
-  document.getElementById('prevBtn').addEventListener('click', ()=>{
-    if(state.today>1){ state.today--; render(); saveState(); }
-  });
-  document.getElementById('nextBtn').addEventListener('click', ()=>{
-    if(state.today<22){ state.today++; render(); saveState(); }
-  });
-
-  // Android can suspend/reload a backgrounded tab before a pending blur/change
-  // fires, so force a flush whenever the page is about to go out of view.
-  document.addEventListener('visibilitychange', ()=>{
-    if(document.visibilityState === 'hidden'){
-      if(document.activeElement && document.activeElement.tagName === 'INPUT' && document.activeElement.type === 'text'){
-        const id = document.activeElement.dataset.id;
-        if(id) getEntry(id).actual = document.activeElement.value;
-      }
-      saveState();
-    }
-  });
-  window.addEventListener('pagehide', saveState);
-
-  (async function init(){
-    state = await loadState();
-    render();
-  })();
-})();
-</script>
-</body>
+        <script src="app.js"></script>
+    </body>
 </html>
