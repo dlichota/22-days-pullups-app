@@ -57,9 +57,9 @@ function getDayPlan(day, max) {
     return {
       title: "Non-testing Day",
       lines: [
-        `Chinups: ${2 * max} total reps, rest/pause, do not fail`,
+        `Chinups: ${2 * max} total reps, rest/pause, not to failure`,
         `Rest 2 minutes`,
-        `Pullups: ${roundReps(max * 1.4)} total reps, rest/pause, do not fail`
+        `Pullups: ${roundReps(max * 1.4)} total reps, rest/pause, not to failure`
       ]
     };
   }
@@ -68,9 +68,9 @@ function getDayPlan(day, max) {
     return {
       title: "Non-testing Day",
       lines: [
-        `Commando pullups: ${2 * max} total reps, rest/pause, do not fail`,
+        `Commando pullups: ${2 * max} total reps, rest/pause, not to failure`,
         `Rest 2 minutes`,
-        `Pullups: ${roundReps(max * 1.5)} total reps, rest/pause, do not fail`
+        `Pullups: ${roundReps(max * 1.5)} total reps, rest/pause, not to failure`
       ]
     };
   }
@@ -81,7 +81,7 @@ function getDayPlan(day, max) {
       lines: [
         `Scap pull hangs: hang for max time and note it`,
         `Rest 2 minutes`,
-        `Pullups: ${roundReps(max * 1.6)} total reps, rest/pause, do not fail`
+        `Pullups: ${roundReps(max * 1.6)} total reps, rest/pause, not to failure`
       ]
     };
   }
@@ -92,9 +92,9 @@ function getDayPlan(day, max) {
     return {
       title: "Non-testing Day",
       lines: [
-        `${accessory}: ${2 * max} total reps, rest/pause, do not fail`,
+        `${accessory}: ${2 * max} total reps, rest/pause, not to failure`,
         `Rest 2 minutes`,
-        `Pullups: ${roundReps(max * (1 + pct))} total reps, rest/pause, do not fail`
+        `Pullups: ${roundReps(max * (1 + pct))} total reps, rest/pause, not to failure`
       ]
     };
   }
