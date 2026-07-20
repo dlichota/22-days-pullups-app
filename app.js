@@ -11,6 +11,7 @@ const PERCENT_ROTATION = [0.4, 0.5, 0.6];
 
 const state = {
   baselineMax: null,
+  day1Amrap: null,
   completedDays: {}
 };
 
@@ -19,6 +20,7 @@ function loadState() {
   if (!saved) return;
   const parsed = JSON.parse(saved);
   state.baselineMax = parsed.baselineMax ?? null;
+  state.day1Amrap = parsed.day1Amrap ?? null;
   state.completedDays = parsed.completedDays ?? {};
 }
 
@@ -30,15 +32,23 @@ function roundReps(value) {
   return Math.round(value);
 }
 
+function getDay1Total() {
+  if (state.baselineMax == null || state.day1Amrap == null) return null;
+  return state.baselineMax + state.day1Amrap;
+}
+
 function getDayPlan(day, max) {
   if (day === 1) {
+    const total = getDay1Total();
     return {
       title: "Testing Day",
       lines: [
         `Max pullups to failure`,
         `Rest 2 minutes`,
         `5-minute pullup AMRAP`,
-        `Record your Day 1 total for Day 21`
+        total != null
+          ? `Day 1 total: ${total} reps (recorded for Day 21)`
+          : `Record your Day 1 total for Day 21`
       ]
     };
   }
@@ -90,11 +100,14 @@ function getDayPlan(day, max) {
   }
 
   if (day === 21) {
+    const total = getDay1Total();
     return {
       title: "Final Test 1",
       lines: [
         `5-minute pullup AMRAP`,
-        `Goal: beat your Day 1 test-day total inside 5 minutes`
+        total != null
+          ? `Goal: beat your Day 1 total of ${total} reps inside 5 minutes`
+          : `Goal: beat your Day 1 test-day total inside 5 minutes`
       ]
     };
   }
@@ -133,7 +146,12 @@ function renderSummary() {
     return;
   }
 
-  summary.innerHTML = `<p>Baseline max saved: <strong>${state.baselineMax}</strong> pullups.</p>`;
+  const total = getDay1Total();
+  summary.innerHTML = `
+    <p>Baseline max saved: <strong>${state.baselineMax}</strong> pullups.</p>
+    ${state.day1Amrap != null ? `<p>Day 1 AMRAP: <strong>${state.day1Amrap}</strong> reps.</p>` : ""}
+    ${total != null ? `<p>Day 1 total: <strong>${total}</strong> reps.</p>` : ""}
+  `;
   const today = getDayPlan(currentDay, state.baselineMax);
   document.getElementById("todayWorkout").innerHTML = `
     <h3>Day ${currentDay}: ${today.title}</h3>
@@ -180,12 +198,21 @@ function renderPlan() {
 }
 
 document.getElementById("saveMaxBtn").addEventListener("click", () => {
-  const value = Number(document.getElementById("maxPullups").value);
-  if (!value || value < 1) {
+  const maxValue = Number(document.getElementById("maxPullups").value);
+  if (!maxValue || maxValue < 1) {
     alert("Enter a valid Day 1 max.");
     return;
   }
-  state.baselineMax = value;
+
+  const amrapRaw = document.getElementById("day1Amrap").value;
+  const amrapValue = Number(amrapRaw);
+  if (amrapRaw === "" || Number.isNaN(amrapValue) || amrapValue < 0) {
+    alert("Enter a valid Day 1 AMRAP rep count (0 or more).");
+    return;
+  }
+
+  state.baselineMax = maxValue;
+  state.day1Amrap = amrapValue;
   saveState();
   renderSummary();
   renderPlan();
@@ -194,14 +221,22 @@ document.getElementById("saveMaxBtn").addEventListener("click", () => {
 document.getElementById("resetBtn").addEventListener("click", () => {
   if (!confirm("Reset all saved progress?")) return;
   state.baselineMax = null;
+  state.day1Amrap = null;
   state.completedDays = {};
   saveState();
   document.getElementById("maxPullups").value = "";
+  document.getElementById("day1Amrap").value = "";
   renderSummary();
   renderPlan();
 });
 
 loadState();
+if (state.baselineMax != null) {
+  document.getElementById("maxPullups").value = state.baselineMax;
+}
+if (state.day1Amrap != null) {
+  document.getElementById("day1Amrap").value = state.day1Amrap;
+}
 renderSummary();
 renderPlan();
 
