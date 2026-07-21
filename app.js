@@ -7,6 +7,8 @@ const ACCESSORIES = [
   "Dead Hangs"
 ];
 
+const TIME_BASED_EXERCISES = new Set(["Scap Pull Hangs", "Dead Hangs"]);
+
 const PERCENT_ROTATION = [0.4, 0.5, 0.6];
 
 const state = {
@@ -84,9 +86,10 @@ function getDayPlan(day, max) {
   const pct = PERCENT_ROTATION[pctIndex];
   const multiplier = 1 + pct;
 
-  // Special case for day 4 (Scap Pull Hangs has no reps)
-  const accessoryLine = day === 4
-    ? `Scap pull hangs: hang for max time and note it`
+  // Time-based exercises (no reps, just record time)
+  const isTimeBased = TIME_BASED_EXERCISES.has(accessory);
+  const accessoryLine = isTimeBased
+    ? `${accessory}: hang for max time and note it`
     : `${accessory}: ${2 * max} total reps, rest/pause, not to failure`;
 
   return {
