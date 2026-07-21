@@ -14,8 +14,8 @@ const TIME_BASED_EXERCISES = new Set(["Scap Pull Hangs", "Dead Hangs"]);
 const state = {
   // Store max for each test day (Days 1, 5, 9, 13, 17)
   testDayMaxes: {},
-  // Store Day 1 AMRAP for reference
-  day1Amrap: null,
+  // Store AMRAP for each test day
+  testDayAmraps: {},
   // Store Day 1 total for Day 21 goal
   day1Total: null,
   // Track completed days
@@ -32,7 +32,7 @@ function loadState() {
   if (!saved) return;
   const parsed = JSON.parse(saved);
   state.testDayMaxes = parsed.testDayMaxes ?? {};
-  state.day1Amrap = parsed.day1Amrap ?? null;
+  state.testDayAmraps = parsed.testDayAmraps ?? {};
   state.day1Total = parsed.day1Total ?? null;
   state.completedDays = parsed.completedDays ?? {};
   state.scapHangTimes = parsed.scapHangTimes ?? {};
@@ -57,6 +57,17 @@ function getLatestTestMax(day) {
     }
   }
   return null; // No test day max recorded yet
+}
+
+// Get the most recent test day AMRAP for a given day
+function getLatestTestAmrap(day) {
+  const testDays = [17, 13, 9, 5, 1];
+  for (const testDay of testDays) {
+    if (testDay <= day && state.testDayAmraps[testDay] != null) {
+      return state.testDayAmraps[testDay];
+    }
+  }
+  return null;
 }
 
 // Get the current block number (1-5) for a given day
@@ -86,6 +97,11 @@ function isFinalTestDay(day) {
   return [21, 22].includes(day);
 }
 
+// Check if a day is a regular test day (not final)
+function isRegularTestDay(day) {
+  return [1, 5, 9, 13, 17].includes(day);
+}
+
 function getDayPlan(day, max) {
   // For test days, we need to use the actual max from that test day
   const actualMax = isTestDay(day) && state.testDayMaxes[day] != null 
@@ -94,15 +110,17 @@ function getDayPlan(day, max) {
   
   // Day 1: Initial test day
   if (day === 1) {
+    const amrap = state.testDayAmraps[1] ?? state.day1Amrap;
+    const total = (actualMax != null && amrap != null) ? actualMax + amrap : null;
     return {
       title: "Testing Day",
       lines: [
         `Max pullups to failure (record this for future blocks)`,
         `Rest 2 minutes`,
         `5-minute pullup AMRAP (record total reps)`,
-        state.day1Total != null
-          ? `Day 1 total: ${state.day1Total} reps (goal for Day 21)`
-          : `Record your Day 1 total for Day 21`
+        total != null
+          ? `Day 1 total: ${total} reps (goal for Day 21)`
+          : `Record your results to see your Day 1 total`
       ]
     };
   }
@@ -110,15 +128,17 @@ function getDayPlan(day, max) {
   // Test days (Days 5, 9, 13, 17): Fresh max test
   if ([5, 9, 13, 17].includes(day)) {
     const block = getBlockNumber(day);
+    const amrap = state.testDayAmraps[day];
+    const displayAmrap = amrap != null ? ` + ${amrap} AMRAP` : "";
     return {
       title: "Testing Day",
       lines: [
         `Max pullups to failure (new baseline for Block ${block})`,
         `Rest 2 minutes`,
         `5-minute pullup AMRAP`,
-        state.testDayMaxes[day] != null
-          ? `New max: ${state.testDayMaxes[day]} pullups`
-          : `Record your new max for this block`
+        actualMax != null
+          ? `Current max: ${actualMax}${displayAmrap}`
+          : `Record your results to set your Block ${block} baseline`
       ]
     };
   }
@@ -233,7 +253,7 @@ function renderSummary() {
   // Show all recorded test day maxes
   const testDays = [1, 5, 9, 13, 17];
   const recordedMaxes = testDays.filter(d => state.testDayMaxes[d] != null);
-  if (recordedMaxes.length > 1) {
+  if (recordedMaxes.length > 0) {
     summaryHTML += `<p>Test day maxes: `;
     summaryHTML += testDays.map(d => state.testDayMaxes[d] ? `<strong>Day ${d}: ${state.testDayMaxes[d]}</strong>` : null).filter(Boolean).join(", ");
     summaryHTML += `</p>`;
@@ -270,12 +290,17 @@ function renderPlan() {
     card.className = `day-card ${state.completedDays[day] ? "completed" : ""}`;
     
     // For test days, show the recorded max if available
-    const testMaxDisplay = isTestDay(day) && !isFinalTestDay(day) && state.testDayMaxes[day]
+    const testMaxDisplay = isRegularTestDay(day) && state.testDayMaxes[day]
       ? ` (Max: ${state.testDayMaxes[day]})`
       : "";
     
+    // For Day 1, also show AMRAP if available
+    const day1AmrapDisplay = day === 1 && state.testDayAmraps[1]
+      ? ` (AMRAP: ${state.testDayAmraps[1]})`
+      : "";
+    
     card.innerHTML = `
-      <h3>Day ${day}: ${workout.title}${testMaxDisplay}</h3>
+      <h3>Day ${day}: ${workout.title}${testMaxDisplay}${day1AmrapDisplay}</h3>
       ${workout.lines.map(line => `<p>${line}</p>`).join("")}
       <div class="day-actions">
         <button data-day="${day}" aria-label="${state.completedDays[day] ? 'Mark Day ' + day + ' as incomplete' : 'Mark Day ' + day + ' as complete'}">
@@ -294,8 +319,29 @@ function renderPlan() {
       saveState();
       renderSummary();
       renderPlan();
+      checkTestDay();
     });
   });
+}
+
+// Function to show/hide test day input based on current day
+function checkTestDay() {
+  const currentDay = parseInt(document.getElementById("currentDay").textContent);
+  const testDayInput = document.getElementById("testDayInput");
+  
+  if (!testDayInput) return;
+  
+  // Show test day input if current day is a regular test day (1, 5, 9, 13, 17)
+  // and we don't have a max recorded for it yet
+  if (isRegularTestDay(currentDay) && !state.testDayMaxes[currentDay]) {
+    testDayInput.style.display = "block";
+    document.getElementById("testDayNumber").textContent = `Day ${currentDay}`;
+    document.getElementById("testDayMaxInput").value = "";
+    document.getElementById("testDayAmrapInput").value = "";
+    document.getElementById("testDayMaxInput").focus();
+  } else {
+    testDayInput.style.display = "none";
+  }
 }
 
 document.getElementById("saveMaxBtn").addEventListener("click", () => {
@@ -314,45 +360,43 @@ document.getElementById("saveMaxBtn").addEventListener("click", () => {
 
   // Save Day 1 data
   state.testDayMaxes[1] = maxValue;
-  state.day1Amrap = amrapValue;
+  state.testDayAmraps[1] = amrapValue;
   state.day1Total = maxValue + amrapValue;
   saveState();
   renderSummary();
   renderPlan();
+  checkTestDay();
 });
 
-// Add functionality for recording test day results
-// This will be used when users complete test days 5, 9, 13, 17
-document.getElementById("saveMaxBtn").insertAdjacentHTML('afterend', `
-  <div id="testDaySection" style="display: none; margin-top: 1rem; padding: 1rem; background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 0.25rem;">
-    <h3>Record Test Day Results</h3>
+// Add test day input section for recording results on test days
+const testDayHTML = `
+  <div id="testDayInput" style="display: none; margin-top: 1rem; padding: 1rem; background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 0.25rem;">
+    <h3 id="testDayNumber">Day X</h3>
+    <p>Record your test day results:</p>
     <div class="form-group">
-      <label for="testDayMax">Max pullups to failure</label>
-      <input id="testDayMax" type="number" min="1" max="100" placeholder="e.g. 12" aria-label="Max pullups to failure" />
+      <label for="testDayMaxInput">Max pullups to failure</label>
+      <input id="testDayMaxInput" type="number" min="1" max="100" placeholder="e.g. 12" aria-label="Max pullups to failure" />
     </div>
     <div class="form-group">
-      <label for="testDayAmrap">5-minute AMRAP reps</label>
-      <input id="testDayAmrap" type="number" min="0" max="300" placeholder="e.g. 15" aria-label="5-minute AMRAP reps" />
+      <label for="testDayAmrapInput">5-minute AMRAP reps</label>
+      <input id="testDayAmrapInput" type="number" min="0" max="300" placeholder="e.g. 15" aria-label="5-minute AMRAP reps" />
     </div>
-    <div class="form-group">
-      <label for="testDaySelect">Test Day</label>
-      <select id="testDaySelect" aria-label="Select test day">
-        <option value="5">Day 5 (Block 2)</option>
-        <option value="9">Day 9 (Block 3)</option>
-        <option value="13">Day 13 (Block 4)</option>
-        <option value="17">Day 17 (Block 5)</option>
-      </select>
-    </div>
-    <button id="saveTestDayBtn" aria-label="Save test day results">Save Test Day Results</button>
+    <button id="saveTestDayBtn" aria-label="Save test day results">Save Results</button>
     <button id="cancelTestDayBtn" aria-label="Cancel" style="margin-left: 0.5rem;">Cancel</button>
   </div>
-`);
+`;
 
-// Show test day section when a test day is current
+// Insert test day input after the setup section
+const setupSection = document.getElementById("setup-section");
+if (setupSection) {
+  setupSection.insertAdjacentHTML('afterend', testDayHTML);
+}
+
+// Save test day results
 document.getElementById("saveTestDayBtn").addEventListener("click", () => {
-  const maxValue = Number(document.getElementById("testDayMax").value);
-  const amrapValue = Number(document.getElementById("testDayAmrap").value);
-  const day = Number(document.getElementById("testDaySelect").value);
+  const currentDay = parseInt(document.getElementById("currentDay").textContent);
+  const maxValue = Number(document.getElementById("testDayMaxInput").value);
+  const amrapValue = Number(document.getElementById("testDayAmrapInput").value);
 
   if (!maxValue || maxValue < 1) {
     alert("Enter a valid max pullups count.");
@@ -364,62 +408,46 @@ document.getElementById("saveTestDayBtn").addEventListener("click", () => {
     return;
   }
 
-  // Save the test day max
-  state.testDayMaxes[day] = maxValue;
+  // Save the test day results
+  state.testDayMaxes[currentDay] = maxValue;
+  state.testDayAmraps[currentDay] = amrapValue;
   
-  // If this is Day 1, also save the AMRAP and total
-  if (day === 1) {
-    state.day1Amrap = amrapValue;
+  // If this is Day 1, also update day1Total
+  if (currentDay === 1) {
     state.day1Total = maxValue + amrapValue;
   }
   
   saveState();
   
-  // Hide the test day section
-  document.getElementById("testDaySection").style.display = "none";
-  
-  // Clear inputs
-  document.getElementById("testDayMax").value = "";
-  document.getElementById("testDayAmrap").value = "";
+  // Hide the input and clear values
+  document.getElementById("testDayInput").style.display = "none";
+  document.getElementById("testDayMaxInput").value = "";
+  document.getElementById("testDayAmrapInput").value = "";
   
   renderSummary();
   renderPlan();
 });
 
 document.getElementById("cancelTestDayBtn").addEventListener("click", () => {
-  document.getElementById("testDaySection").style.display = "none";
-  document.getElementById("testDayMax").value = "";
-  document.getElementById("testDayAmrap").value = "";
+  document.getElementById("testDayInput").style.display = "none";
+  document.getElementById("testDayMaxInput").value = "";
+  document.getElementById("testDayAmrapInput").value = "";
 });
-
-// Function to show test day section if current day is a test day
-function checkTestDay() {
-  const currentDay = parseInt(document.getElementById("currentDay").textContent);
-  const testDays = [5, 9, 13, 17];
-  
-  if (testDays.includes(currentDay)) {
-    // Check if this test day already has a max recorded
-    if (!state.testDayMaxes[currentDay]) {
-      document.getElementById("testDaySection").style.display = "block";
-      document.getElementById("testDaySelect").value = currentDay.toString();
-    }
-  } else {
-    document.getElementById("testDaySection").style.display = "none";
-  }
-}
 
 document.getElementById("resetBtn").setAttribute('aria-label', 'Reset all progress and start over');
 document.getElementById("resetBtn").addEventListener("click", () => {
   if (!confirm("Reset all saved progress?")) return;
   state.testDayMaxes = {};
-  state.day1Amrap = null;
+  state.testDayAmraps = {};
   state.day1Total = null;
   state.completedDays = {};
   state.scapHangTimes = {};
   saveState();
   document.getElementById("maxPullups").value = "";
   document.getElementById("day1Amrap").value = "";
-  document.getElementById("testDaySection").style.display = "none";
+  document.getElementById("testDayInput").style.display = "none";
+  document.getElementById("testDayMaxInput").value = "";
+  document.getElementById("testDayAmrapInput").value = "";
   renderSummary();
   renderPlan();
 });
@@ -447,8 +475,8 @@ loadState();
 if (state.testDayMaxes[1] != null) {
   document.getElementById("maxPullups").value = state.testDayMaxes[1];
 }
-if (state.day1Amrap != null) {
-  document.getElementById("day1Amrap").value = state.day1Amrap;
+if (state.testDayAmraps[1] != null) {
+  document.getElementById("day1Amrap").value = state.testDayAmraps[1];
 }
 renderSummary();
 renderPlan();
