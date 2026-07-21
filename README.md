@@ -8,6 +8,10 @@ A **Progressive Web App (PWA)** to track your 22-day pull-up progression program
 
 This project is **open-source** and **non-commercial**, licensed under the **[MIT License](LICENSE)**.
 
+## 🤝 Code of Conduct
+
+We expect all contributors and participants to follow our **[Code of Conduct](CODE_OF_CONDUCT.md)**. Please read it to understand our community standards.
+
 ## 🏋️ Program Overview
 
 ### Calendar
@@ -82,9 +86,11 @@ This project is **open-source** and **non-commercial**, licensed under the **[MI
 - `sw.js`: Service worker for PWA offline functionality
 - `manifest.json`: PWA manifest for installability
 - `LICENSE`: MIT License
+- `CODE_OF_CONDUCT.md`: Community guidelines
 
 ## 🤝 Contributing
-Contributions are welcome! Please open an issue or submit a pull request.
+
+Contributions are welcome! Please read our **[Code of Conduct](CODE_OF_CONDUCT.md)** and open an issue or submit a pull request.
 
 ## 🙏 Acknowledgments
 - Program design inspired by classic pull-up progression methods.
