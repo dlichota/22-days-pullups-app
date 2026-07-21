@@ -11,6 +11,11 @@ const BLOCK_PERCENTS = [0.4, 0.5, 0.6]; // 40%, 50%, 60%
 // Time-based exercises (no reps, just record time)
 const TIME_BASED_EXERCISES = new Set(["Scap Pull Hangs", "Dead Hangs"]);
 
+// Test days are the first day of each block: Days 1, 5, 9, 13, 17
+const TEST_DAYS = [1, 5, 9, 13, 17];
+// Final test days
+const FINAL_TEST_DAYS = [21, 22];
+
 const state = {
   // Store max for each test day (Days 1, 5, 9, 13, 17)
   testDayMaxes: {},
@@ -89,17 +94,17 @@ function getDayInBlock(day) {
 
 // Check if a day is a test day
 function isTestDay(day) {
-  return [1, 5, 9, 13, 17, 21, 22].includes(day);
+  return TEST_DAYS.includes(day) || FINAL_TEST_DAYS.includes(day);
 }
 
 // Check if a day is a final test day
 function isFinalTestDay(day) {
-  return [21, 22].includes(day);
+  return FINAL_TEST_DAYS.includes(day);
 }
 
 // Check if a day is a regular test day (not final)
 function isRegularTestDay(day) {
-  return [1, 5, 9, 13, 17].includes(day);
+  return TEST_DAYS.includes(day);
 }
 
 function getDayPlan(day, max) {
@@ -115,7 +120,7 @@ function getDayPlan(day, max) {
     return {
       title: "Testing Day",
       lines: [
-        `Max pullups to failure (record this for future blocks)`,
+        `Max pullups to failure (record this for Block 1)`,
         `Rest 2 minutes`,
         `5-minute pullup AMRAP (record total reps)`,
         total != null
@@ -125,7 +130,7 @@ function getDayPlan(day, max) {
     };
   }
 
-  // Test days (Days 5, 9, 13, 17): Fresh max test
+  // Test days (Days 5, 9, 13, 17): Fresh max test for each new block
   if ([5, 9, 13, 17].includes(day)) {
     const block = getBlockNumber(day);
     const amrap = state.testDayAmraps[day];
@@ -251,11 +256,10 @@ function renderSummary() {
   }
   
   // Show all recorded test day maxes
-  const testDays = [1, 5, 9, 13, 17];
-  const recordedMaxes = testDays.filter(d => state.testDayMaxes[d] != null);
+  const recordedMaxes = TEST_DAYS.filter(d => state.testDayMaxes[d] != null);
   if (recordedMaxes.length > 0) {
     summaryHTML += `<p>Test day maxes: `;
-    summaryHTML += testDays.map(d => state.testDayMaxes[d] ? `<strong>Day ${d}: ${state.testDayMaxes[d]}</strong>` : null).filter(Boolean).join(", ");
+    summaryHTML += TEST_DAYS.map(d => state.testDayMaxes[d] ? `<strong>Day ${d}: ${state.testDayMaxes[d]}</strong>` : null).filter(Boolean).join(", ");
     summaryHTML += `</p>`;
   }
 
@@ -294,13 +298,13 @@ function renderPlan() {
       ? ` (Max: ${state.testDayMaxes[day]})`
       : "";
     
-    // For Day 1, also show AMRAP if available
-    const day1AmrapDisplay = day === 1 && state.testDayAmraps[1]
-      ? ` (AMRAP: ${state.testDayAmraps[1]})`
+    // For test days, also show AMRAP if available
+    const testAmrapDisplay = isRegularTestDay(day) && state.testDayAmraps[day]
+      ? ` (AMRAP: ${state.testDayAmraps[day]})`
       : "";
     
     card.innerHTML = `
-      <h3>Day ${day}: ${workout.title}${testMaxDisplay}${day1AmrapDisplay}</h3>
+      <h3>Day ${day}: ${workout.title}${testMaxDisplay}${testAmrapDisplay}</h3>
       ${workout.lines.map(line => `<p>${line}</p>`).join("")}
       <div class="day-actions">
         <button data-day="${day}" aria-label="${state.completedDays[day] ? 'Mark Day ' + day + ' as incomplete' : 'Mark Day ' + day + ' as complete'}">
