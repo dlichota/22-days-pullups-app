@@ -10,7 +10,7 @@
         <link rel="manifest" href="manifest.json" />
         <meta name="theme-color" content="#0f172a" />
 
-        <!-- PWA: iOS/Safari support (no native manifest support there) -->
+        <!-- PWA: iOS/Safari support -->
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="apple-mobile-web-app-title" content="22-Day Pullups" />
@@ -23,70 +23,71 @@
         <link rel="stylesheet" href="style.css" />
     </head>
     <body>
-        <header class="app-header">
-            <div>
-                <p class="eyebrow">Training tracker</p>
+        <div class="container">
+            <header>
                 <h1>22 Days to Double Your Pullups</h1>
-            </div>
-            <div class="header-actions">
-                <button id="installBtn" class="ghost-btn" hidden aria-label="Install this app">Install app</button>
-                <button id="resetBtn" class="ghost-btn" aria-label="Reset all progress">Reset</button>
-            </div>
-        </header>
+                <p class="subtitle">Training tracker</p>
+                <div class="header-actions">
+                    <button id="installBtn" hidden aria-label="Install this app">Install app</button>
+                    <button id="updateBtn" aria-label="Check for app updates" style="display: none;">Update</button>
+                    <button id="resetBtn" aria-label="Reset all progress">Reset</button>
+                </div>
+            </header>
 
-        <main class="app-shell">
-            <section class="card intro-card">
-                <h2>Day 1 Setup</h2>
-                <p>
-                    Enter your Day 1 test results. The app will calculate each workout from your max and use your Day 1
-                    total again for Day 21.
+            <main>
+                <section id="setup-section">
+                    <h2>Day 1 Setup</h2>
+                    <p>
+                        Enter your Day 1 test results. The app will calculate each workout from your max and use your Day 1
+                        total again for Day 21.
+                    </p>
+
+                    <div class="form-group">
+                        <label for="maxPullups">Day 1 max pullups</label>
+                        <input id="maxPullups" type="number" min="1" max="100" placeholder="e.g. 8" aria-label="Day 1 max pullups" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="day1Amrap">Day 1 five-minute AMRAP reps</label>
+                        <input id="day1Amrap" type="number" min="0" max="300" placeholder="e.g. 12" aria-label="Day 1 five-minute AMRAP reps" />
+                    </div>
+
+                    <button id="saveMaxBtn" aria-label="Save Day 1 results">Save Day 1 results</button>
+
+                    <div id="baselineSummary" class="summary"></div>
+                </section>
+
+                <section id="today-section">
+                    <h2>Today</h2>
+                    <div id="todayWorkout">
+                        <p>Save your baseline to generate today's workout.</p>
+                    </div>
+                </section>
+
+                <section id="progress-section">
+                    <h2>Progress</h2>
+                    <div id="progressStats" class="progress-stats">
+                        <div><span>Completed</span><strong id="completedCount">0 / 22</strong></div>
+                        <div><span>Current day</span><strong id="currentDay">1</strong></div>
+                    </div>
+                </section>
+
+                <section id="plan-section">
+                    <h2>22-Day Plan</h2>
+                    <div id="planList" class="plan-list"></div>
+                </section>
+            </main>
+
+            <footer class="footer">
+                <p class="attribution">
+                    Inspired by the pull-up progression principles popularized by <a href="https://athleanx.com/">Athlean-X</a>.
+                    This is an unofficial, independent implementation.
                 </p>
-
-                <div class="setup-row">
-                    <label for="maxPullups">Day 1 max pullups</label>
-                    <input id="maxPullups" type="number" min="1" max="100" placeholder="e.g. 8" aria-label="Day 1 max pullups" />
-                </div>
-
-                <div class="setup-row">
-                    <label for="day1Amrap">Day 1 five-minute AMRAP reps</label>
-                    <input id="day1Amrap" type="number" min="0" max="300" placeholder="e.g. 12" aria-label="Day 1 five-minute AMRAP reps" />
-                </div>
-
-                <button id="saveMaxBtn" aria-label="Save Day 1 results">Save Day 1 results</button>
-
-                <div id="baselineSummary" class="baseline-summary"></div>
-            </section>
-
-            <section class="card today-card">
-                <h2>Today</h2>
-                <div id="todayWorkout">
-                    <p>Save your baseline to generate the plan.</p>
-                </div>
-            </section>
-
-            <section class="card progress-card">
-                <h2>Progress</h2>
-                <div id="progressStats" class="progress-stats">
-                    <div><span>Completed</span><strong id="completedCount">0 / 22</strong></div>
-                    <div><span>Current day</span><strong id="currentDay">1</strong></div>
-                </div>
-            </section>
-
-            <section class="card plan-card">
-                <h2>22-Day Plan</h2>
-                <div id="planList" class="plan-list"></div>
-            </section>
-        </main>
-
-        <footer class="app-footer">
-            <p class="attribution">
-                Inspired by the pull-up progression principles popularized by <a href="https://athleanx.com/">Athlean-X</a>.
-                This is an unofficial, independent implementation.
-            </p>
-            <a href="https://www.netlify.com" aria-label="Powered by Netlify" class="netlify-badge">
-                <img src="https://www.netlify.com/v3/img/components/netlify-color-accent.svg" alt="Netlify" height="24" />
-            </a>
-        </footer>
+                <a href="https://www.netlify.com" aria-label="Powered by Netlify" class="netlify-badge">
+                    <img src="https://www.netlify.com/v3/img/components/netlify-color-accent.svg" alt="Netlify" height="20" />
+                </a>
+            </footer>
+        </div>
 
         <script src="app.js" defer></script>
     </body>
