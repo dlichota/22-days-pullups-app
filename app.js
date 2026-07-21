@@ -1,23 +1,26 @@
-// Accessory exercises for each day in a block (Days 2-4)
-const BLOCK_ACCESSORIES = [
-  "Chinups",           // Day 2 of each block
-  "Commando Pullups", // Day 3 of each block
-  "Scap Pull Hangs"    // Day 4 of each block
+// Accessory exercises for non-test days
+const ACCESSORIES = [
+  "Chinups",
+  "Commando Pullups",
+  "Scap Pull Hangs",
+  "Mixed Grip Pullups",
+  "Negative Pullups",
+  "Dead Hangs"
 ];
 
-// Percentages for pull-up volume on non-test days (Days 2-4)
-const BLOCK_PERCENTS = [0.4, 0.5, 0.6]; // 40%, 50%, 60%
+// Percentages for pull-up volume rotation
+const PERCENT_ROTATION = [0.4, 0.5, 0.6];
 
 // Time-based exercises (no reps, just record time)
 const TIME_BASED_EXERCISES = new Set(["Scap Pull Hangs", "Dead Hangs"]);
 
-// Test days are the first day of each block: Days 1, 5, 9, 13, 17
-const TEST_DAYS = [1, 5, 9, 13, 17];
-// Final test days
-const FINAL_TEST_DAYS = [21, 22];
+// Test days according to the program: Days 1, 8, 12, 16, 20, 21
+const TEST_DAYS = [1, 8, 12, 16, 20, 21];
+// Final test day
+const FINAL_TEST_DAY = 21;
 
 const state = {
-  // Store max for each test day (Days 1, 5, 9, 13, 17)
+  // Store max for each test day
   testDayMaxes: {},
   // Store AMRAP for each test day
   testDayAmraps: {},
@@ -25,7 +28,7 @@ const state = {
   day1Total: null,
   // Track completed days
   completedDays: {},
-  // Track scap pull hang times for each occurrence
+  // Track scap pull hang times
   scapHangTimes: {}
 };
 
@@ -53,9 +56,9 @@ function roundReps(value) {
 
 // Get the most recent test day max for a given day
 function getLatestTestMax(day) {
-  // Test days are: 1, 5, 9, 13, 17
+  // Test days are: 1, 8, 12, 16, 20
   // For any day, find the most recent test day that has a recorded max
-  const testDays = [17, 13, 9, 5, 1]; // Ordered from most recent to earliest
+  const testDays = [20, 16, 12, 8, 1]; // Ordered from most recent to earliest
   for (const testDay of testDays) {
     if (testDay <= day && state.testDayMaxes[testDay] != null) {
       return state.testDayMaxes[testDay];
@@ -66,7 +69,7 @@ function getLatestTestMax(day) {
 
 // Get the most recent test day AMRAP for a given day
 function getLatestTestAmrap(day) {
-  const testDays = [17, 13, 9, 5, 1];
+  const testDays = [20, 16, 12, 8, 1];
   for (const testDay of testDays) {
     if (testDay <= day && state.testDayAmraps[testDay] != null) {
       return state.testDayAmraps[testDay];
@@ -75,40 +78,23 @@ function getLatestTestAmrap(day) {
   return null;
 }
 
-// Get the current block number (1-5) for a given day
-function getBlockNumber(day) {
-  if (day <= 4) return 1;
-  if (day <= 8) return 2;
-  if (day <= 12) return 3;
-  if (day <= 16) return 4;
-  if (day <= 20) return 5;
-  return null; // Days 21-22 are final tests
-}
-
-// Get the day within the current block (1-4)
-function getDayInBlock(day) {
-  const block = getBlockNumber(day);
-  if (block === null) return null;
-  return day - ((block - 1) * 4);
-}
-
 // Check if a day is a test day
 function isTestDay(day) {
-  return TEST_DAYS.includes(day) || FINAL_TEST_DAYS.includes(day);
+  return TEST_DAYS.includes(day);
 }
 
-// Check if a day is a final test day
+// Check if a day is the final test day
 function isFinalTestDay(day) {
-  return FINAL_TEST_DAYS.includes(day);
+  return day === FINAL_TEST_DAY;
 }
 
 // Check if a day is a regular test day (not final)
 function isRegularTestDay(day) {
-  return TEST_DAYS.includes(day);
+  return TEST_DAYS.includes(day) && day !== FINAL_TEST_DAY;
 }
 
 function getDayPlan(day, max) {
-  // For test days, we need to use the actual max from that test day
+  // For test days, use the actual max from that test day if available
   const actualMax = isTestDay(day) && state.testDayMaxes[day] != null 
     ? state.testDayMaxes[day] 
     : max;
@@ -120,7 +106,7 @@ function getDayPlan(day, max) {
     return {
       title: "Testing Day",
       lines: [
-        `Max pullups to failure (record this for Block 1)`,
+        `Max pullups to failure (record this for future workouts)`,
         `Rest 2 minutes`,
         `5-minute pullup AMRAP (record total reps)`,
         total != null
@@ -130,20 +116,19 @@ function getDayPlan(day, max) {
     };
   }
 
-  // Test days (Days 5, 9, 13, 17): Fresh max test for each new block
-  if ([5, 9, 13, 17].includes(day)) {
-    const block = getBlockNumber(day);
+  // Test days (Days 8, 12, 16, 20): Fresh max test
+  if ([8, 12, 16, 20].includes(day)) {
     const amrap = state.testDayAmraps[day];
     const displayAmrap = amrap != null ? ` + ${amrap} AMRAP` : "";
     return {
       title: "Testing Day",
       lines: [
-        `Max pullups to failure (new baseline for Block ${block})`,
+        `Max pullups to failure (new baseline)`,
         `Rest 2 minutes`,
         `5-minute pullup AMRAP`,
         actualMax != null
           ? `Current max: ${actualMax}${displayAmrap}`
-          : `Record your results to set your Block ${block} baseline`
+          : `Record your results to set your new baseline`
       ]
     };
   }
@@ -161,7 +146,7 @@ function getDayPlan(day, max) {
     };
   }
 
-  // Final Test Day 22: New max challenge
+  // Day 22: New max challenge
   if (day === 22) {
     const day1Max = state.testDayMaxes[1] || max;
     return {
@@ -175,9 +160,7 @@ function getDayPlan(day, max) {
     };
   }
 
-  // Non-test days (Days 2-4, 6-8, 10-12, 14-16, 18-20)
-  const block = getBlockNumber(day);
-  const dayInBlock = getDayInBlock(day); // 2, 3, or 4
+  // Non-test days: Use accessory rotation and percent rotation
   const latestMax = getLatestTestMax(day);
   
   if (latestMax == null) {
@@ -189,9 +172,28 @@ function getDayPlan(day, max) {
     };
   }
 
-  // Get the accessory and percentage for this day in the block
-  const accessory = BLOCK_ACCESSORIES[dayInBlock - 2]; // 0, 1, or 2
-  const pct = BLOCK_PERCENTS[dayInBlock - 2]; // 0.4, 0.5, or 0.6
+  // Calculate which accessory and percentage to use based on day number
+  // For days 2-7 (before Day 8 test): use days 2-7
+  // For days 9-11 (before Day 12 test): use days 9-11
+  // For days 13-15 (before Day 16 test): use days 13-15
+  // For days 17-19 (before Day 20 test): use days 17-19
+  // For days 21-22: already handled above
+  
+  // Determine the position in the current cycle
+  // Find the most recent test day before this day
+  let cycleStart = 1;
+  for (let i = TEST_DAYS.length - 1; i >= 0; i--) {
+    if (TEST_DAYS[i] < day) {
+      cycleStart = TEST_DAYS[i];
+      break;
+    }
+  }
+  
+  const dayInCycle = day - cycleStart;
+  const accessoryIndex = (dayInCycle - 1) % ACCESSORIES.length;
+  const pctIndex = (dayInCycle - 1) % PERCENT_ROTATION.length;
+  const accessory = ACCESSORIES[accessoryIndex];
+  const pct = PERCENT_ROTATION[pctIndex];
   const multiplier = 1 + pct;
 
   // Time-based exercises (no reps, just record time)
@@ -200,10 +202,10 @@ function getDayPlan(day, max) {
   // For scap pull hangs, show the previous time if available
   const scapHangKey = `day${day}`;
   const previousTime = state.scapHangTimes[scapHangKey];
-  const scapHangLine = isTimeBased && accessory === "Scap Pull Hangs"
+  const scapHangLine = isTimeBased
     ? previousTime
-      ? `Scap pull hangs: hang for max time (previous: ${previousTime}s, aim for +5s)`
-      : `Scap pull hangs: hang for max time and note it (aim for +5s each session)`
+      ? `${accessory}: hang for max time (previous: ${previousTime}s, aim for +5s)`
+      : `${accessory}: hang for max time and note it (aim for +5s each session)`
     : `${accessory}: ${2 * latestMax} total reps, rest/pause, not to failure`;
 
   return {
@@ -256,10 +258,10 @@ function renderSummary() {
   }
   
   // Show all recorded test day maxes
-  const recordedMaxes = TEST_DAYS.filter(d => state.testDayMaxes[d] != null);
+  const recordedMaxes = TEST_DAYS.filter(d => d !== 21 && state.testDayMaxes[d] != null);
   if (recordedMaxes.length > 0) {
     summaryHTML += `<p>Test day maxes: `;
-    summaryHTML += TEST_DAYS.map(d => state.testDayMaxes[d] ? `<strong>Day ${d}: ${state.testDayMaxes[d]}</strong>` : null).filter(Boolean).join(", ");
+    summaryHTML += TEST_DAYS.filter(d => d !== 21).map(d => state.testDayMaxes[d] ? `<strong>Day ${d}: ${state.testDayMaxes[d]}</strong>` : null).filter(Boolean).join(", ");
     summaryHTML += `</p>`;
   }
 
@@ -335,7 +337,7 @@ function checkTestDay() {
   
   if (!testDayInput) return;
   
-  // Show test day input if current day is a regular test day (1, 5, 9, 13, 17)
+  // Show test day input if current day is a regular test day (1, 8, 12, 16, 20)
   // and we don't have a max recorded for it yet
   if (isRegularTestDay(currentDay) && !state.testDayMaxes[currentDay]) {
     testDayInput.style.display = "block";
