@@ -226,6 +226,19 @@ button:active {
   font-size: 0.875rem;
 }
 
+.footer-badges {
+  margin-bottom: 1rem;
+}
+
+.github-badge {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+}
+
+.github-badge img {
+  height: 24px;
+}
+
 .attribution {
   margin: 0 0 0.75rem;
 }

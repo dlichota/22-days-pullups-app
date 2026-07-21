@@ -10,7 +10,7 @@
         <link rel="manifest" href="manifest.json" />
         <meta name="theme-color" content="#0f172a" />
 
-        <!-- PWA: iOS/Safari support -->
+        <!-- PWA: iOS/Safari support (no native manifest support there) -->
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="apple-mobile-web-app-title" content="22-Day Pullups" />
@@ -79,6 +79,11 @@
             </main>
 
             <footer class="footer">
+                <div class="footer-badges">
+                    <a href="https://github.com/dlichota/22-days-pullups-app" aria-label="View source code on GitHub" class="github-badge">
+                        <img src="https://img.shields.io/badge/View_on_GitHub-181717?style=flat&logo=github" alt="View on GitHub" />
+                    </a>
+                </div>
                 <p class="attribution">
                     Inspired by the pull-up progression principles popularized by <a href="https://athleanx.com/">Athlean-X</a>.
                     This is an unofficial, independent implementation.
