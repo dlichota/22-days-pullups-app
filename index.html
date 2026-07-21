@@ -29,8 +29,8 @@
                 <h1>22 Days to Double Your Pullups</h1>
             </div>
             <div class="header-actions">
-                <button id="installBtn" class="ghost-btn" hidden>Install app</button>
-                <button id="resetBtn" class="ghost-btn">Reset</button>
+                <button id="installBtn" class="ghost-btn" hidden aria-label="Install this app">Install app</button>
+                <button id="resetBtn" class="ghost-btn" aria-label="Reset all progress">Reset</button>
             </div>
         </header>
 
@@ -44,15 +44,15 @@
 
                 <div class="setup-row">
                     <label for="maxPullups">Day 1 max pullups</label>
-                    <input id="maxPullups" type="number" min="1" max="100" placeholder="e.g. 8" />
+                    <input id="maxPullups" type="number" min="1" max="100" placeholder="e.g. 8" aria-label="Day 1 max pullups" />
                 </div>
 
                 <div class="setup-row">
                     <label for="day1Amrap">Day 1 five-minute AMRAP reps</label>
-                    <input id="day1Amrap" type="number" min="0" max="300" placeholder="e.g. 12" />
+                    <input id="day1Amrap" type="number" min="0" max="300" placeholder="e.g. 12" aria-label="Day 1 five-minute AMRAP reps" />
                 </div>
 
-                <button id="saveMaxBtn">Save Day 1 results</button>
+                <button id="saveMaxBtn" aria-label="Save Day 1 results">Save Day 1 results</button>
 
                 <div id="baselineSummary" class="baseline-summary"></div>
             </section>
@@ -78,6 +78,6 @@
             </section>
         </main>
 
-        <script src="app.js"></script>
+        <script src="app.js" defer></script>
     </body>
 </html>

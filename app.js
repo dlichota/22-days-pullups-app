@@ -53,52 +53,6 @@ function getDayPlan(day, max) {
     };
   }
 
-  if (day === 2) {
-    return {
-      title: "Non-testing Day",
-      lines: [
-        `Chinups: ${2 * max} total reps, rest/pause, not to failure`,
-        `Rest 2 minutes`,
-        `Pullups: ${roundReps(max * 1.4)} total reps, rest/pause, not to failure`
-      ]
-    };
-  }
-
-  if (day === 3) {
-    return {
-      title: "Non-testing Day",
-      lines: [
-        `Commando pullups: ${2 * max} total reps, rest/pause, not to failure`,
-        `Rest 2 minutes`,
-        `Pullups: ${roundReps(max * 1.5)} total reps, rest/pause, not to failure`
-      ]
-    };
-  }
-
-  if (day === 4) {
-    return {
-      title: "Non-testing Day",
-      lines: [
-        `Scap pull hangs: hang for max time and note it`,
-        `Rest 2 minutes`,
-        `Pullups: ${roundReps(max * 1.6)} total reps, rest/pause, not to failure`
-      ]
-    };
-  }
-
-  if (day >= 5 && day <= 20) {
-    const accessory = ACCESSORIES[(day - 5) % ACCESSORIES.length];
-    const pct = PERCENT_ROTATION[(day - 5) % PERCENT_ROTATION.length];
-    return {
-      title: "Non-testing Day",
-      lines: [
-        `${accessory}: ${2 * max} total reps, rest/pause, not to failure`,
-        `Rest 2 minutes`,
-        `Pullups: ${roundReps(max * (1 + pct))} total reps, rest/pause, not to failure`
-      ]
-    };
-  }
-
   if (day === 21) {
     const total = getDay1Total();
     return {
@@ -122,7 +76,27 @@ function getDayPlan(day, max) {
     };
   }
 
-  return { title: "Unknown Day", lines: [] };
+  // Handle days 2-20
+  const isBlockOne = day <= 4;
+  const accessoryIndex = isBlockOne ? day - 2 : (day - 5) % ACCESSORIES.length;
+  const pctIndex = isBlockOne ? day - 2 : (day - 5) % PERCENT_ROTATION.length;
+  const accessory = ACCESSORIES[accessoryIndex];
+  const pct = PERCENT_ROTATION[pctIndex];
+  const multiplier = 1 + pct;
+
+  // Special case for day 4 (Scap Pull Hangs has no reps)
+  const accessoryLine = day === 4
+    ? `Scap pull hangs: hang for max time and note it`
+    : `${accessory}: ${2 * max} total reps, rest/pause, not to failure`;
+
+  return {
+    title: "Non-testing Day",
+    lines: [
+      accessoryLine,
+      `Rest 2 minutes`,
+      `Pullups: ${roundReps(max * multiplier)} total reps, rest/pause, not to failure`
+    ]
+  };
 }
 
 function renderSummary() {
@@ -178,7 +152,7 @@ function renderPlan() {
       <h3>Day ${day}: ${workout.title}</h3>
       ${workout.lines.map(line => `<p>${line}</p>`).join("")}
       <div class="day-actions">
-        <button data-day="${day}">
+        <button data-day="${day}" aria-label="${state.completedDays[day] ? 'Mark Day ' + day + ' as incomplete' : 'Mark Day ' + day + ' as complete'}">
           ${state.completedDays[day] ? "Completed" : "Mark complete"}
         </button>
       </div>
@@ -218,6 +192,7 @@ document.getElementById("saveMaxBtn").addEventListener("click", () => {
   renderPlan();
 });
 
+document.getElementById("resetBtn").setAttribute('aria-label', 'Reset all progress and start over');
 document.getElementById("resetBtn").addEventListener("click", () => {
   if (!confirm("Reset all saved progress?")) return;
   state.baselineMax = null;
@@ -229,6 +204,11 @@ document.getElementById("resetBtn").addEventListener("click", () => {
   renderSummary();
   renderPlan();
 });
+
+const installBtn = document.getElementById("installBtn");
+if (installBtn) {
+  installBtn.setAttribute('aria-label', 'Install this app to your device');
+}
 
 loadState();
 if (state.baselineMax != null) {
@@ -251,23 +231,24 @@ if ("serviceWorker" in navigator) {
 
 // ---- PWA: install prompt ----
 let deferredInstallPrompt = null;
-const installBtn = document.getElementById("installBtn");
 
 window.addEventListener("beforeinstallprompt", (event) => {
   event.preventDefault();
   deferredInstallPrompt = event;
-  installBtn.hidden = false;
+  if (installBtn) installBtn.hidden = false;
 });
 
-installBtn.addEventListener("click", async () => {
-  if (!deferredInstallPrompt) return;
-  installBtn.hidden = true;
-  deferredInstallPrompt.prompt();
-  await deferredInstallPrompt.userChoice;
-  deferredInstallPrompt = null;
-});
+if (installBtn) {
+  installBtn.addEventListener("click", async () => {
+    if (!deferredInstallPrompt) return;
+    installBtn.hidden = true;
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+  });
+}
 
 window.addEventListener("appinstalled", () => {
-  installBtn.hidden = true;
+  if (installBtn) installBtn.hidden = true;
   deferredInstallPrompt = null;
 });
