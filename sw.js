@@ -1,7 +1,7 @@
 // Service worker for the 22-Day Pullups app.
 // Precaches the app shell so the tracker works offline and installs like a native app.
 
-const CACHE_VERSION = "pullups22-v1";
+const CACHE_VERSION = "pullups22-v2";
 const APP_SHELL = [
   "./index.html",
   "./style.css",
@@ -12,28 +12,33 @@ const APP_SHELL = [
   "./icon-512-maskable.png"
 ];
 
+// Force update: Skip waiting immediately so new service worker activates
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_VERSION).then((cache) => cache.addAll(APP_SHELL))
   );
-  self.skipWaiting();
+  self.skipWaiting(); // Force the waiting service worker to become active
 });
 
+// Clean up old caches and claim clients immediately
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE_VERSION)
-          .map((key) => caches.delete(key))
-      )
-    )
+    Promise.all([
+      // Delete old caches
+      caches.keys().then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key !== CACHE_VERSION)
+            .map((key) => caches.delete(key))
+        )
+      ),
+      // Claim all clients (pages) immediately so they use the new SW
+      self.clients.claim()
+    ])
   );
-  self.clients.claim();
 });
 
-// Cache-first for app shell assets, falling back to network, so the tracker
-// still opens and works with no connection (progress lives in localStorage).
+// Cache-first for app shell assets, falling back to network
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
 
@@ -56,4 +61,11 @@ self.addEventListener("fetch", (event) => {
         });
     })
   );
+});
+
+// Listen for messages from the client to trigger updates
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });

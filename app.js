@@ -17,6 +17,9 @@ const state = {
   completedDays: {}
 };
 
+// Service worker registration reference
+let serviceWorkerRegistration = null;
+
 function loadState() {
   const saved = localStorage.getItem("pullups22State");
   if (!saved) return;
@@ -213,6 +216,18 @@ if (installBtn) {
   installBtn.setAttribute('aria-label', 'Install this app to your device');
 }
 
+// Add update button to header for PWA users
+const updateBtn = document.createElement("button");
+updateBtn.id = "updateBtn";
+updateBtn.className = "ghost-btn";
+updateBtn.textContent = "Update";
+updateBtn.setAttribute('aria-label', 'Check for app updates');
+updateBtn.style.display = "none";
+const headerActions = document.querySelector(".header-actions");
+if (headerActions) {
+  headerActions.prepend(updateBtn);
+}
+
 loadState();
 if (state.baselineMax != null) {
   document.getElementById("maxPullups").value = state.baselineMax;
@@ -226,11 +241,54 @@ renderPlan();
 // ---- PWA: service worker registration ----
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js").catch(err => {
+    navigator.serviceWorker.register("sw.js").then(reg => {
+      serviceWorkerRegistration = reg;
+      checkForUpdates(reg);
+    }).catch(err => {
       console.error("Service worker registration failed:", err);
     });
   });
 }
+
+// Check for service worker updates and show update button if available
+function checkForUpdates(registration) {
+  if (!registration) return;
+
+  registration.update().catch(() => {});
+
+  registration.addEventListener("updatefound", () => {
+    const newWorker = registration.installing;
+    newWorker.addEventListener("statechange", () => {
+      if (newWorker.state === "installed") {
+        if (navigator.serviceWorker.controller) {
+          // New update available
+          updateBtn.style.display = "";
+        }
+      }
+    });
+  });
+
+  // Check for updates periodically
+  setInterval(() => {
+    registration.update().catch(() => {});
+  }, 1000 * 60 * 60); // Every hour
+}
+
+// Trigger update when button is clicked
+updateBtn.addEventListener("click", () => {
+  if (!serviceWorkerRegistration || !navigator.serviceWorker.controller) return;
+  
+  updateBtn.textContent = "Updating...";
+  updateBtn.disabled = true;
+  
+  // Send skipWaiting message to the waiting service worker
+  serviceWorkerRegistration.waiting?.postMessage({ type: "SKIP_WAITING" });
+  
+  // Reload the page to use the new service worker
+  setTimeout(() => {
+    window.location.reload();
+  }, 1000);
+});
 
 // ---- PWA: install prompt ----
 let deferredInstallPrompt = null;
