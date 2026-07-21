@@ -1,46 +1,90 @@
-# 22-day-pullups
-Double your pullups in 22 days
-CALENDAR
-DAYS 1-4: BLOCK ONE
-DAYS 5-8: BLOCK TWO
-DAYS 9-12: BLOCK THREE
-DAYS 13-16: BLOCK FOUR
-DAYS 17-20: BLOCK FIVE
-DAY 21: FINAL TEST 1
-DAY 22: FINAL TEST 2
+# 22 Days Pullups
 
-BLOCK ONE (DAYS 1-4)
-DAY 1: TESTING DAY
-1. MAX PULLUPS TO FAILURE
-REST 2 MINUTES
-2. PULLUP AMRAP IN 5 MINUTES
-*TEST DAY TOTAL = MAX PULLUPS + 2 MINUTE REST + 5 MINUTE AMRAP
-*Need for Day 21 Test
-MAX PULLUPS TO FAILURE *Need for Day 22 Test
-DAY 2: NON-TESTING DAY
-1. CHINUPS - 2X MAX FROM MOST RECENT TESTING DAY - REST/PAUSE (DON'T PERFORM TO FAILURE)
-REST 2 MINUTES
-2. PULLUPS - MAX FROM MOST RECENT TESTING DAY + 40% - REST/PAUSE (DON'T PERFORM TO FAILURE)
-DAY 3: NON-TESTING DAY
-1. COMMANDO PULLUPS - 2X MAX FROM MOST RECENT TESTING DAY - REST/PAUSE (DON'T PERFORM TO FAILURE)
-REST 2 MINUTES
-2. PULLUPS - MAX FROM MOST RECENT TESTING DAY + 50% - REST/PAUSE (DON'T PERFORM TO FAILURE)
-DAY 4: NON-TESTING DAY
-1. SCAP PULL HANGS - HANG FOR AS LONG AS YOU CAN (NOTE THE TIME)
-REST 2 MINUTES
-2. PULLUPS - MAX FROM MOST RECENT TESTING DAY + 60% - REST/PAUSE (DON'T PERFORM TO FAILURE)
+> Double your pullups in 22 days
 
-BLOCKS TWO TO FIVE (DAYS 5-20)
-NON-TESTING DAYS STRUCTURE
-1. PULLUP ACCESSORY - 2X MAX FROM MOST RECENT TESTING DAY - REST/PAUSE (DON'T PERFORM TO FAILURE)
-REST 2 MINUTES
-2. PULLUPS - MAX FROM MOST RECENT TESTING DAY + 40/50/60% - REST/PAUSE (DON'T PERFORM TO FAILURE)
-FINAL TESTS (DAYS 21-22)
-DAY 21 TIMED CHALLENGE
-5 MINUTE PULLUP AMRAP
-GOAL IS TO PERFORM *TEST DAY TOTAL* FROM DAY 1 WITHIN JUST 5 MINUTES!
-*DAY 1 TEST DAY TOTAL = MAX PULLUPS + 2 MINUTE REST + 5 MINUTE AMRAP
+A **Progressive Web App (PWA)** to track your 22-day pull-up progression program. Daily workouts are automatically calculated from your Day 1 max, with progress tracking to keep you on target.
 
-DAY 22 MAX PULLUP CHALLENGE
-NEW MAX PULLUPS IN 1 SET!
-GOAL IS TO GET AT LEAST 1.5X (UP TO 2X) MORE THAN ON DAY 1
+## 📜 License
+
+This project is **open-source** and **non-commercial**, licensed under the **[MIT License](LICENSE)**.
+
+## 🏋️ Program Overview
+
+### Calendar
+- **DAYS 1-4**: BLOCK ONE
+- **DAYS 5-8**: BLOCK TWO
+- **DAYS 9-12**: BLOCK THREE
+- **DAYS 13-16**: BLOCK FOUR
+- **DAYS 17-20**: BLOCK FIVE
+- **DAY 21**: FINAL TEST 1
+- **DAY 22**: FINAL TEST 2
+
+### Block One (Days 1-4)
+- **DAY 1: TESTING DAY**
+  1. Max pullups to failure
+  2. Rest 2 minutes
+  3. Pullup AMRAP in 5 minutes
+  - *Day 1 total = Max pullups + 5-minute AMRAP (needed for Day 21)*
+  - *Max pullups (needed for Day 22)*
+
+- **DAY 2: NON-TESTING DAY**
+  1. Chinups: 2x max from most recent testing day, rest/pause (not to failure)
+  2. Rest 2 minutes
+  3. Pullups: Max from most recent testing day + 40%, rest/pause (not to failure)
+
+- **DAY 3: NON-TESTING DAY**
+  1. Commando pullups: 2x max from most recent testing day, rest/pause (not to failure)
+  2. Rest 2 minutes
+  3. Pullups: Max from most recent testing day + 50%, rest/pause (not to failure)
+
+- **DAY 4: NON-TESTING DAY**
+  1. Scap pull hangs: Hang for as long as you can (note the time)
+  2. Rest 2 minutes
+  3. Pullups: Max from most recent testing day + 60%, rest/pause (not to failure)
+
+### Blocks Two to Five (Days 5-20)
+**NON-TESTING DAYS STRUCTURE**
+1. Pullup accessory: 2x max from most recent testing day, rest/pause (not to failure)
+2. Rest 2 minutes
+3. Pullups: Max from most recent testing day + 40/50/60%, rest/pause (not to failure)
+
+### Final Tests (Days 21-22)
+- **DAY 21: TIMED CHALLENGE**
+  - 5-minute pullup AMRAP
+  - Goal: Perform your *Day 1 total* within 5 minutes
+
+- **DAY 22: MAX PULLUP CHALLENGE**
+  - New max pullups in 1 set
+  - Goal: Reach at least **1.5x to 2x** your Day 1 max
+
+## 🚀 Installation
+
+### Web App
+1. Visit [https://dlichota.github.io/22-days-pullups-app/](https://dlichota.github.io/22-days-pullups-app/)
+2. Tap **"Install app"** (or use your browser's "Add to Home Screen" option).
+
+### Local Development
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/dlichota/22-days-pullups-app.git
+   cd 22-days-pullups-app
+   ```
+2. Open `index.html` in your browser, or use a local server:
+   ```bash
+   python3 -m http.server 8000
+   ```
+3. Visit `http://localhost:8000` in your browser.
+
+## 📦 Project Structure
+- `index.html`: Main HTML file
+- `app.js`: Application logic and workout calculations
+- `style.css`: Styling and responsive design
+- `sw.js`: Service worker for PWA offline functionality
+- `manifest.json`: PWA manifest for installability
+- `LICENSE`: MIT License
+
+## 🤝 Contributing
+Contributions are welcome! Please open an issue or submit a pull request.
+
+## 🙏 Acknowledgments
+- Program design inspired by classic pull-up progression methods.
