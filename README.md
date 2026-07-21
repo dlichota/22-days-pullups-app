@@ -4,6 +4,8 @@
 
 A **Progressive Web App (PWA)** to track your 22-day pull-up progression program. Daily workouts are automatically calculated from your Day 1 max, with progress tracking to keep you on target.
 
+> **Note**: This app is inspired by the pull-up progression principles popularized by [Athlean-X](https://athleanx.com/). It is an **unofficial, independent implementation** and is not affiliated with or endorsed by Athlean-X.
+
 ## 📜 License
 
 This project is **open-source** and **non-commercial**, licensed under the **[MIT License](LICENSE)**.
