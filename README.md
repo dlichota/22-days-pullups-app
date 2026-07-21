@@ -66,7 +66,7 @@ We expect all contributors and participants to follow our **[Code of Conduct](CO
 ## 🚀 Installation
 
 ### Web App
-1. Visit [https://dlichota.github.io/22-days-pullups-app/](https://dlichota.github.io/22-days-pullups-app/)
+1. Visit [https://dlichota.github.io/22-days-pullups-app/](https://22-days-pullups-app.netlify.app)
 2. Tap **"Install app"** (or use your browser's "Add to Home Screen" option).
 
 ### Local Development
