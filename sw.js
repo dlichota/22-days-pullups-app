@@ -1,7 +1,8 @@
 // Service worker for the 22-Day Pullups app.
-// Precaches the app shell so the tracker works offline and installs like a native app.
+// Precaches the app shell so the tracker works offline and installs like a native app,
+// but serves content network-first so the app always reflects the latest deploy when online.
 
-const CACHE_VERSION = "pullups22-v2";
+const CACHE_VERSION = "pullups22-v3";
 const APP_SHELL = [
   "./index.html",
   "./style.css",
@@ -38,28 +39,32 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// Cache-first for app shell assets, falling back to network
+// Network-first for same-origin GET requests so the newest deploy always wins when
+// the device is online; fall back to the cached copy (and cached shell) when offline.
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
+  const { request } = event;
+  if (request.method !== "GET") return;
+
+  // Only manage same-origin requests; let the browser handle cross-origin assets (badges, etc.).
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-
-      return fetch(event.request)
-        .then((response) => {
-          if (response && response.ok && response.type === "basic") {
-            const clone = response.clone();
-            caches.open(CACHE_VERSION).then((cache) => cache.put(event.request, clone));
-          }
-          return response;
+    fetch(request)
+      .then((response) => {
+        // Cache successful same-origin responses so they're available offline next time.
+        if (response && response.ok && response.type === "basic") {
+          const clone = response.clone();
+          caches.open(CACHE_VERSION).then((cache) => cache.put(request, clone));
+        }
+        return response;
+      })
+      .catch(() =>
+        caches.match(request).then((cached) => {
+          if (cached) return cached;
+          if (request.mode === "navigate") return caches.match("./index.html");
         })
-        .catch(() => {
-          if (event.request.mode === "navigate") {
-            return caches.match("./index.html");
-          }
-        });
-    })
+      )
   );
 });
 
