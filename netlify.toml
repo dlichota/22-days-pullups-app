@@ -1,0 +1,6 @@
+# Always revalidate the service worker script so a newly deployed version is
+# picked up promptly instead of being served from the browser's HTTP cache.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
