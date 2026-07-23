@@ -8,7 +8,12 @@
 
         <!-- PWA: installability -->
         <link rel="manifest" href="manifest.json" />
-        <meta name="theme-color" content="#0f172a" />
+        <meta name="theme-color" content="#0d0f0b" />
+
+        <!-- Type: poster display + refined body -->
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Anton&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
         <!-- PWA: iOS/Safari support (no native manifest support there) -->
         <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -25,8 +30,8 @@
     <body>
         <div class="container">
             <header>
-                <h1>22 Days to Double Your Pullups</h1>
-                <p class="subtitle">Training tracker</p>
+                <p class="subtitle">22-Day Progression</p>
+                <h1>Double Your <em>Pullups</em></h1>
                 <div class="header-actions">
                     <button id="installBtn" hidden aria-label="Install this app">Install app</button>
                     <button id="updateBtn" aria-label="Check for app updates" style="display: none;">Update</button>
@@ -66,6 +71,9 @@
 
                 <section id="progress-section">
                     <h2>Progress</h2>
+                    <div class="progress-track" role="progressbar" aria-label="Program completion">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
                     <div id="progressStats" class="progress-stats">
                         <div><span>Completed</span><strong id="completedCount">0 / 22</strong></div>
                         <div><span>Current day</span><strong id="currentDay">1</strong></div>

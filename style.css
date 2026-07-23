@@ -1,75 +1,251 @@
+/* ============================================================
+   22 Days to Double Your Pullups — training tracker
+   Aesthetic: industrial strength-training. Deep ink, volt accent,
+   ember for test days, condensed poster display type.
+   ============================================================ */
+
+:root {
+  --ink: #0d0f0b;
+  --ink-2: #14170f;
+  --surface: #191d13;
+  --surface-2: #20251a;
+  --line: #2c3222;
+  --line-soft: #232819;
+
+  --text: #eef1e6;
+  --muted: #9ea593;
+  --faint: #6f7666;
+
+  --volt: #c6f83b;
+  --volt-dim: #a9db1f;
+  --volt-ink: #10130a;
+  --ember: #ff8a3d;
+  --ember-dim: #e0692a;
+  --danger: #ef5350;
+
+  --radius: 14px;
+  --radius-sm: 9px;
+  --ring: 0 0 0 3px rgba(198, 248, 59, 0.28);
+  --shadow: 0 22px 50px -28px rgba(0, 0, 0, 0.85);
+
+  --font-display: "Anton", "Arial Narrow", sans-serif;
+  --font-body: "Sora", system-ui, sans-serif;
+}
+
 * {
   box-sizing: border-box;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  background-color: #f8f9fa;
-  color: #212529;
-  line-height: 1.6;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  font-family: var(--font-body);
+  color: var(--text);
+  line-height: 1.6;
+  background-color: var(--ink);
+  background-image:
+    radial-gradient(120% 80% at 100% -10%, rgba(198, 248, 59, 0.10), transparent 55%),
+    radial-gradient(90% 70% at -10% 0%, rgba(255, 138, 61, 0.07), transparent 50%),
+    linear-gradient(180deg, #101309 0%, var(--ink) 42%);
+  background-attachment: fixed;
+}
+
+/* Fixed grain/grid texture overlay — never scrolls, never intercepts input */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.5;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: radial-gradient(120% 90% at 50% 0%, #000 30%, transparent 85%);
+  -webkit-mask-image: radial-gradient(120% 90% at 50% 0%, #000 30%, transparent 85%);
 }
 
 .container {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 1rem;
+  position: relative;
+  z-index: 1;
   width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 1.25rem 1.15rem 0;
   flex: 1;
 }
 
-header {
-  text-align: center;
-  margin-bottom: 2rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid #dee2e6;
-}
+/* ---------------------------------- Header / hero ---------- */
 
-header h1 {
-  margin: 0 0 0.5rem;
-  font-size: 1.75rem;
-  font-weight: 600;
-  color: #212529;
+header {
+  position: relative;
+  padding: 1.6rem 0 1.9rem;
+  margin-bottom: 2.2rem;
+  border-bottom: 1px solid var(--line);
+  animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 .subtitle {
-  margin: 0 0 1rem;
-  color: #6c757d;
-  font-size: 0.9rem;
+  margin: 0 0 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.42em;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  color: var(--volt);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.subtitle::before {
+  content: "";
+  width: 26px;
+  height: 2px;
+  background: var(--volt);
+}
+
+header h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 9vw, 5rem);
+  line-height: 0.92;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+header h1 em {
+  font-style: normal;
+  color: var(--volt);
+  -webkit-text-stroke: 0;
 }
 
 .header-actions {
   display: flex;
-  justify-content: center;
   gap: 0.5rem;
-  margin-top: 1rem;
+  margin-top: 1.4rem;
+  flex-wrap: wrap;
 }
+
+/* ---------------------------------- Buttons ---------------- */
+
+button {
+  font: 600 0.9rem/1 var(--font-body);
+  padding: 0.72rem 1.15rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--volt);
+  color: var(--volt-ink);
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  transition: transform 0.12s ease, background 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+button:hover {
+  background: var(--volt-dim);
+  transform: translateY(-1px);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+button:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+/* Ghost buttons for utility actions */
+#installBtn,
+#updateBtn,
+#resetBtn {
+  background: transparent;
+  color: var(--muted);
+  border-color: var(--line);
+}
+
+#installBtn:hover,
+#updateBtn:hover {
+  background: var(--surface-2);
+  color: var(--text);
+  border-color: var(--faint);
+}
+
+#resetBtn:hover {
+  background: rgba(239, 83, 80, 0.12);
+  color: #ff8a86;
+  border-color: rgba(239, 83, 80, 0.5);
+}
+
+#saveMaxBtn {
+  background: var(--volt);
+  color: var(--volt-ink);
+}
+
+/* ---------------------------------- Panels / sections ------ */
 
 main {
   flex: 1;
 }
 
 section {
-  margin-bottom: 2rem;
+  position: relative;
+  margin-bottom: 1.15rem;
+  padding: 1.5rem 1.4rem;
+  background: linear-gradient(180deg, var(--surface) 0%, var(--ink-2) 100%);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
+section:nth-of-type(1) { animation-delay: 0.05s; }
+section:nth-of-type(2) { animation-delay: 0.12s; }
+section:nth-of-type(3) { animation-delay: 0.19s; }
+section:nth-of-type(4) { animation-delay: 0.26s; }
+
 section h2 {
-  font-size: 1.25rem;
-  margin-bottom: 0.75rem;
-  color: #212529;
-  border-bottom: 1px solid #dee2e6;
-  padding-bottom: 0.5rem;
+  margin: 0 0 1rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--line-soft);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.35rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text);
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+}
+
+section h2::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--volt);
+  transform: translateY(-1px);
 }
 
 section p {
-  margin-bottom: 1rem;
-  color: #495057;
+  margin: 0 0 0.9rem;
+  color: var(--muted);
 }
+
+section p:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------------------------------- Forms ------------------ */
 
 .form-group {
   margin-bottom: 1rem;
@@ -77,108 +253,167 @@ section p {
 
 .form-group label {
   display: block;
-  margin-bottom: 0.5rem;
-  font-weight: 500;
-  color: #212529;
-}
-
-input, button {
-  font: inherit;
-  padding: 0.65rem 1rem;
-  border: 1px solid #ced4da;
-  border-radius: 0.25rem;
-  font-size: 1rem;
+  margin-bottom: 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 input {
-  background: #fff;
-  color: #212529;
+  font: 500 1rem/1 var(--font-body);
   width: 100%;
-  max-width: 300px;
+  max-width: 320px;
+  padding: 0.78rem 0.95rem;
+  color: var(--text);
+  background: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+input::placeholder {
+  color: var(--faint);
 }
 
 input:focus {
   outline: none;
-  border-color: #80bdff;
-  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+  border-color: var(--volt-dim);
+  box-shadow: var(--ring);
 }
 
-button {
-  background: #007bff;
-  color: #fff;
-  border: none;
-  cursor: pointer;
-  font-weight: 500;
-  transition: background-color 0.2s;
-}
-
-button:hover {
-  background: #0069d9;
-}
-
-button:active {
-  background: #0062cc;
-}
-
-#saveMaxBtn {
-  background: #28a745;
-}
-
-#saveMaxBtn:hover {
-  background: #218838;
-}
-
-#resetBtn {
-  background: #dc3545;
-}
-
-#resetBtn:hover {
-  background: #c82333;
-}
-
-#installBtn, #updateBtn {
-  background: #6c757d;
-}
-
-#installBtn:hover, #updateBtn:hover {
-  background: #5a6268;
-}
+/* ---------------------------------- Baseline summary ------- */
 
 .summary {
-  margin-top: 1rem;
-  padding: 0.75rem;
-  background: #f8f9fa;
-  border: 1px solid #dee2e6;
-  border-radius: 0.25rem;
-  color: #495057;
+  margin-top: 1.1rem;
+  padding: 1rem 1.1rem;
+  background: var(--ink);
+  border: 1px solid var(--line-soft);
+  border-left: 3px solid var(--volt);
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.summary:empty {
+  display: none;
+}
+
+.summary p {
+  margin: 0 0 0.4rem;
+}
+
+.summary p:last-child {
+  margin-bottom: 0;
+}
+
+.summary strong {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------- Today workout ---------- */
+
+#todayWorkout h3 {
+  margin: 0 0 0.9rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.5rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--volt);
+}
+
+#todayWorkout ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.55rem;
+}
+
+#todayWorkout li {
+  position: relative;
+  padding: 0.75rem 0.9rem 0.75rem 2.4rem;
+  background: var(--ink);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: 0.95rem;
+  counter-increment: step;
+}
+
+#todayWorkout li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font: 700 0.72rem/1 var(--font-body);
+  color: var(--volt);
+  font-variant-numeric: tabular-nums;
+}
+
+#todayWorkout ul {
+  counter-reset: step;
+}
+
+/* ---------------------------------- Progress --------------- */
+
+.progress-track {
+  position: relative;
+  height: 12px;
+  margin-bottom: 1.25rem;
+  background: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--volt-dim), var(--volt));
+  box-shadow: 0 0 18px -2px rgba(198, 248, 59, 0.55);
+  transition: width 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .progress-stats {
-  display: flex;
-  gap: 1rem;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.9rem;
 }
 
 .progress-stats div {
-  flex: 1;
-  min-width: 150px;
-  padding: 0.75rem;
-  background: #f8f9fa;
-  border: 1px solid #dee2e6;
-  border-radius: 0.25rem;
+  padding: 1rem 1.1rem;
+  background: var(--ink);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
 }
 
 .progress-stats span {
   display: block;
-  color: #6c757d;
-  font-size: 0.875rem;
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint);
 }
 
 .progress-stats strong {
-  color: #212529;
-  font-size: 1.1rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 2rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
 }
+
+/* ---------------------------------- Plan list -------------- */
 
 .plan-list {
   display: grid;
@@ -186,44 +421,142 @@ button:active {
 }
 
 .day-card {
-  border: 1px solid #dee2e6;
-  border-radius: 0.25rem;
-  padding: 1rem;
-  background: #fff;
+  position: relative;
+  padding: 1.05rem 1.15rem;
+  background: var(--ink);
+  border: 1px solid var(--line-soft);
+  border-left: 3px solid var(--line);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.18s ease, transform 0.12s ease, background 0.18s ease;
+}
+
+.day-card:hover {
+  transform: translateX(2px);
+  border-left-color: var(--faint);
+}
+
+.day-card--test {
+  border-left-color: var(--ember);
+  background: linear-gradient(90deg, rgba(255, 138, 61, 0.06), transparent 60%);
 }
 
 .day-card.completed {
-  border-color: #28a745;
-  background: rgba(40, 167, 69, 0.05);
+  border-left-color: var(--volt);
+  background: linear-gradient(90deg, rgba(198, 248, 59, 0.08), transparent 60%);
 }
 
 .day-card h3 {
-  margin: 0 0 0.5rem;
+  margin: 0 0 0.55rem;
+  font-family: var(--font-display);
+  font-weight: 400;
   font-size: 1.1rem;
-  color: #212529;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.day-card--test h3 {
+  color: var(--ember);
 }
 
 .day-card p {
-  margin: 0 0 0.5rem;
-  color: #495057;
+  margin: 0 0 0.35rem;
+  color: var(--muted);
   font-size: 0.9rem;
 }
 
 .day-actions {
-  margin-top: 0.75rem;
+  margin-top: 0.85rem;
 }
 
 .day-actions button {
   width: 100%;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--line);
 }
 
+.day-actions button:hover {
+  background: var(--surface);
+  border-color: var(--faint);
+}
+
+.day-card.completed .day-actions button {
+  background: transparent;
+  color: var(--volt);
+  border-color: rgba(198, 248, 59, 0.45);
+}
+
+.day-card.completed .day-actions button::before {
+  content: "\2713\00a0";
+  font-weight: 700;
+}
+
+/* ---------------------------------- Test-day input panel --- */
+
+.test-day-panel {
+  margin-bottom: 1.15rem;
+  padding: 1.5rem 1.4rem;
+  background: linear-gradient(180deg, var(--surface) 0%, var(--ink-2) 100%);
+  border: 1px solid var(--line-soft);
+  border-left: 3px solid var(--ember);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  animation: rise 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.test-day-panel h3 {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.5rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ember);
+}
+
+.test-day-panel p {
+  margin: 0 0 1rem;
+  color: var(--muted);
+}
+
+.test-day-panel input:focus {
+  border-color: var(--ember);
+  box-shadow: 0 0 0 3px rgba(255, 138, 61, 0.25);
+}
+
+#saveTestDayBtn {
+  background: var(--ember);
+  color: var(--volt-ink);
+}
+
+#saveTestDayBtn:hover {
+  background: var(--ember-dim);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.btn-secondary:hover {
+  background: var(--surface-2);
+  color: var(--text);
+  border-color: var(--faint);
+}
+
+/* ---------------------------------- Footer ----------------- */
+
 .footer {
+  position: relative;
+  z-index: 1;
   text-align: center;
-  padding: 1.5rem 1rem;
-  margin-top: auto;
-  border-top: 1px solid #dee2e6;
-  color: #6c757d;
-  font-size: 0.875rem;
+  padding: 2.4rem 1.15rem 2rem;
+  margin-top: 2rem;
+  border-top: 1px solid var(--line-soft);
+  color: var(--faint);
+  font-size: 0.85rem;
 }
 
 .footer-badges {
@@ -232,52 +565,89 @@ button:active {
 
 .github-badge {
   display: inline-block;
-  margin-bottom: 0.75rem;
+  opacity: 0.85;
+  transition: opacity 0.2s ease;
+}
+
+.github-badge:hover {
+  opacity: 1;
 }
 
 .github-badge img {
   height: 24px;
+  display: block;
 }
 
 .attribution {
-  margin: 0 0 0.75rem;
+  max-width: 34rem;
+  margin: 0 auto 0.9rem;
+  line-height: 1.6;
 }
 
 .attribution a {
-  color: #007bff;
+  color: var(--volt);
   text-decoration: none;
+  border-bottom: 1px solid transparent;
 }
 
 .attribution a:hover {
-  text-decoration: underline;
+  border-bottom-color: var(--volt);
 }
 
 .netlify-badge {
   display: inline-block;
-  opacity: 0.7;
-  transition: opacity 0.2s;
+  opacity: 0.55;
+  transition: opacity 0.2s ease;
 }
 
 .netlify-badge:hover {
   opacity: 1;
 }
 
+/* ---------------------------------- Motion ----------------- */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ---------------------------------- Responsive ------------- */
+
 @media (min-width: 768px) {
   .container {
-    padding: 2rem;
+    padding: 2rem 2rem 0;
   }
-  
+
   header {
-    margin-bottom: 2.5rem;
+    padding-top: 2.2rem;
   }
-  
+
   .header-actions {
-    justify-content: flex-end;
+    position: absolute;
+    top: 2.2rem;
+    right: 0;
     margin-top: 0;
+    justify-content: flex-end;
   }
-  
-  .progress-stats {
-    gap: 2rem;
+
+  section {
+    padding: 1.8rem 1.9rem;
   }
 }
 
