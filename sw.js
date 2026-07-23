@@ -2,7 +2,7 @@
 // Precaches the app shell so the tracker works offline and installs like a native app,
 // but serves content network-first so the app always reflects the latest deploy when online.
 
-const CACHE_VERSION = "pullups22-v3";
+const CACHE_VERSION = "pullups22-v4";
 const APP_SHELL = [
   "./index.html",
   "./style.css",

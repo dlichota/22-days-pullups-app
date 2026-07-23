@@ -180,6 +180,9 @@ function renderSummary() {
   const completedCount = Object.values(state.completedDays).filter(Boolean).length;
   document.getElementById("completedCount").textContent = `${completedCount} / 22`;
 
+  const progressFill = document.getElementById("progressFill");
+  if (progressFill) progressFill.style.width = `${(completedCount / 22) * 100}%`;
+
   // Find current day
   let currentDay = 1;
   for (let i = 1; i <= 22; i++) {
@@ -250,7 +253,7 @@ function renderPlan() {
     const latestMax = getLatestTestMax(day);
     const workout = getDayPlan(day, latestMax);
     const card = document.createElement("div");
-    card.className = `day-card ${state.completedDays[day] ? "completed" : ""}`;
+    card.className = `day-card ${isTestDay(day) ? "day-card--test" : ""} ${state.completedDays[day] ? "completed" : ""}`;
     
     // For test days, show the recorded max if available
     const testMaxDisplay = isTestDay(day) && state.testDayMaxes[day]
@@ -333,7 +336,7 @@ document.getElementById("saveMaxBtn").addEventListener("click", () => {
 
 // Add test day input section for recording results on test days
 const testDayHTML = `
-  <div id="testDayInput" style="display: none; margin-top: 1rem; padding: 1rem; background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 0.25rem;">
+  <div id="testDayInput" class="test-day-panel" style="display: none;">
     <h3 id="testDayNumber">Day X</h3>
     <p>Record your test day results:</p>
     <div class="form-group">
@@ -345,7 +348,7 @@ const testDayHTML = `
       <input id="testDayAmrapInput" type="number" min="0" max="300" placeholder="e.g. 15" aria-label="5-minute AMRAP reps" />
     </div>
     <button id="saveTestDayBtn" aria-label="Save test day results">Save Results</button>
-    <button id="cancelTestDayBtn" aria-label="Cancel" style="margin-left: 0.5rem;">Cancel</button>
+    <button id="cancelTestDayBtn" class="btn-secondary" aria-label="Cancel" style="margin-left: 0.5rem;">Cancel</button>
   </div>
 `;
 
